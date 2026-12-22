@@ -190,6 +190,33 @@
             background: rgba(2, 132, 199, 0.8);
         }
 
+        /* ジャンプボタン */
+        #jump-btn {
+            position: absolute;
+            bottom: max(30px, env(safe-area-inset-bottom, 30px));
+            right: max(136px, calc(env(safe-area-inset-right, 24px) + 114px));
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.82);
+            border: 2px solid rgba(52, 211, 153, 0.75);
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.3);
+            color: #d1fae5;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            transition: transform 0.06s, background-color 0.12s, box-shadow 0.12s;
+        }
+        #jump-btn.pressed {
+            transform: scale(0.91);
+            background: rgba(5, 150, 105, 0.85);
+            box-shadow: 0 0 24px rgba(52, 211, 153, 0.75);
+        }
+
         /* ウェーブ通知アニメーション */
         @keyframes pulseGlow {
             0%, 100% { text-shadow: 0 0 12px rgba(56, 189, 248, 0.8); }
@@ -199,8 +226,49 @@
             animation: pulseGlow 2s infinite;
         }
 
+        /* 上部アクションボタンバー（ショップ・武器切替） */
+        #top-action-bar {
+            position: absolute;
+            top: calc(env(safe-area-inset-top, 12px) + 74px);
+            left: env(safe-area-inset-left, 16px);
+            right: env(safe-area-inset-right, 16px);
+            z-index: 25;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .tactical-action-btn {
+            pointer-events: auto;
+            touch-action: manipulation;
+            transition: transform 0.08s, box-shadow 0.15s;
+        }
+        .tactical-action-btn:active {
+            transform: scale(0.93);
+        }
+
+        /* ショップ内のiOSスムーズスクロール許可 */
+        #shop-scroll-area {
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+
+        @keyframes coinPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); color: #fef08a; }
+            100% { transform: scale(1); }
+        }
+        .coin-bump {
+            animation: coinPop 0.22s ease-out;
+        }
+
         /* 横画面・小画面時の最適化 */
         @media (max-height: 450px) {
+            #top-action-bar {
+                top: calc(env(safe-area-inset-top, 8px) + 62px);
+            }
             #joystick-zone {
                 width: 110px;
                 height: 110px;
@@ -216,7 +284,13 @@
             #reload-btn {
                 width: 50px;
                 height: 50px;
-                bottom: 24px;
+                bottom: 110px;
+                right: max(28px, calc(env(safe-area-inset-right, 20px) + 8px));
+            }
+            #jump-btn {
+                width: 56px;
+                height: 56px;
+                bottom: 20px;
                 right: max(116px, calc(env(safe-area-inset-right, 20px) + 98px));
             }
         }
@@ -243,6 +317,10 @@
                 <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
                     <div id="hp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-150" style="width: 100%;"></div>
                 </div>
+                <div class="mt-1 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400 font-bold">GUN</span>
+                    <span id="weapon-name-text" class="text-cyan-200 font-black tracking-wide">パルスライフル</span>
+                </div>
             </div>
 
             <!-- 中央上: WAVE & 残り敵数 -->
@@ -254,13 +332,19 @@
                 </div>
             </div>
 
-            <!-- 右上: スコア & 残弾 -->
-            <div class="bg-slate-900/75 border border-cyan-500/40 rounded-xl px-3 py-1.5 backdrop-blur-md text-right min-w-[125px] sm:min-w-[160px] shadow-lg">
-                <div class="text-[10px] text-cyan-300 font-bold tracking-wider">SCORE</div>
-                <div id="score-text" class="text-base sm:text-xl font-black text-white font-mono leading-tight">0</div>
+            <!-- 右上: スコア & コイン & 残弾 -->
+            <div class="bg-slate-900/75 border border-cyan-500/40 rounded-xl px-3 py-1.5 backdrop-blur-md text-right min-w-[135px] sm:min-w-[175px] shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] text-cyan-300 font-bold tracking-wider">SCORE</span>
+                    <span id="score-text" class="text-sm sm:text-base font-black text-white font-mono leading-tight">0</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-0.5">
+                    <span class="text-[10px] text-amber-300 font-bold tracking-wider">COINS</span>
+                    <span id="coin-text" class="text-sm sm:text-base font-black text-amber-300 font-mono leading-tight">🪙 0</span>
+                </div>
                 <div class="mt-0.5 flex items-center justify-end gap-1.5 border-t border-slate-700/80 pt-0.5">
                     <span class="text-[10px] text-slate-400 font-bold">AMMO</span>
-                    <span id="ammo-text" class="text-sm sm:text-base font-black text-amber-300 font-mono">30 / ∞</span>
+                    <span id="ammo-text" class="text-sm sm:text-base font-black text-cyan-300 font-mono">30 / ∞</span>
                 </div>
             </div>
         </div>
@@ -298,7 +382,60 @@
 
         <!-- PC操作ヒント（デスクトップ幅のみ表示） -->
         <div class="hidden lg:block text-center text-[11px] text-slate-400/80 pb-1">
-            [PC操作] 画面クリックでマウスロック / WASD: 移動 / 左クリック: 射撃 / R: リロード / ESC: カーソル解除
+            [PC操作] 左クリック: 射撃＆マウスロック / 右クリックまたはR: リロード / WASD: 移動 / Space: ジャンプ / B: ショップ / Q・1〜5: 武器切替
+        </div>
+    </div>
+
+    <!-- ショップ＆武器切替クイックバー（マルチタッチ干渉防止レイヤー） -->
+    <div id="top-action-bar" class="hidden">
+        <button id="open-shop-btn" type="button" class="tactical-action-btn relative flex items-center gap-1.5 bg-slate-900/90 border-2 border-amber-400/80 text-amber-200 px-3.5 py-2 rounded-xl shadow-lg shadow-amber-500/20 backdrop-blur-md">
+            <span class="text-base leading-none">🛒</span>
+            <span class="text-xs sm:text-sm font-black tracking-wider">武器ショップ</span>
+            <span id="shop-badge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full border border-white shadow animate-bounce">NEW!</span>
+        </button>
+
+        <button id="switch-wpn-btn" type="button" class="tactical-action-btn flex items-center gap-1.5 bg-slate-900/90 border-2 border-cyan-400/70 text-cyan-200 px-3 py-2 rounded-xl shadow-lg shadow-cyan-500/20 backdrop-blur-md">
+            <span class="text-sm leading-none">🔄</span>
+            <span id="switch-wpn-label" class="text-xs font-black tracking-wide">銃切替 (1/1)</span>
+        </button>
+    </div>
+
+    <!-- 武器ショップモーダル（開いている間はゲーム一時停止） -->
+    <div id="shop-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+        <div class="w-full max-w-2xl max-h-[90vh] flex flex-col bg-slate-900/95 border border-amber-400/50 rounded-2xl text-white shadow-2xl overflow-hidden">
+            <!-- ヘッダー -->
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-800 bg-slate-950/70 shrink-0">
+                <div>
+                    <div class="text-[10px] font-bold tracking-widest text-amber-400">ARMORY & UPGRADES</div>
+                    <h2 class="text-lg sm:text-xl font-black text-white">タクティカル武器ショップ</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl px-3 py-1 text-right">
+                        <div class="text-[10px] text-amber-300 font-bold">所持コイン</div>
+                        <div id="shop-coin-text" class="text-base sm:text-lg font-black text-amber-300 font-mono">🪙 0</div>
+                    </div>
+                    <button id="close-shop-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-black text-white active:scale-95 transition">
+                        戦闘に戻る ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- 武器リスト（スクロール対応） -->
+            <div id="shop-scroll-area" class="p-3.5 sm:p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- シールド回復バー -->
+                <div class="flex items-center justify-between gap-3 bg-slate-950/80 border border-emerald-500/40 rounded-xl p-3">
+                    <div>
+                        <div class="text-xs sm:text-sm font-black text-emerald-300">⚡ ナノシールド緊急修復 (+50 HP)</div>
+                        <div id="shop-hp-status" class="text-[11px] text-slate-400 mt-0.5">現在HP: 100 / 100</div>
+                    </div>
+                    <button id="buy-heal-btn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl font-black text-xs bg-emerald-500 text-slate-950 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition">
+                        🪙 80 で回復
+                    </button>
+                </div>
+
+                <!-- 銃カタログコンテナ -->
+                <div id="shop-weapons-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
         </div>
     </div>
 
@@ -316,6 +453,14 @@
             </svg>
             <span>RELOAD</span>
         </button>
+
+        <!-- 右下ジャンプボタン -->
+        <div id="jump-btn" role="button" aria-label="ジャンプ">
+            <svg class="w-5 h-5 mb-0.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 11l7-7 7 7M5 19l7-7 7 7"></path>
+            </svg>
+            <span>JUMP</span>
+        </div>
 
         <!-- 右下射撃ボタン -->
         <div id="fire-btn" role="button" aria-label="射撃">
@@ -356,6 +501,14 @@
                 <div class="flex items-center gap-3">
                     <span class="w-16 shrink-0 text-center bg-rose-500/20 border border-rose-400/40 text-rose-300 font-bold py-1 rounded-lg">FIRE</span>
                     <span class="text-slate-200">タップ/長押しで<strong class="text-white">連射（押しながら照準調整可）</strong></span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-16 shrink-0 text-center bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold py-1 rounded-lg">JUMP</span>
+                    <span class="text-slate-200"><strong class="text-white">ジャンプ</strong>で段差やクレートの上に登れる</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-16 shrink-0 text-center bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold py-1 rounded-lg">SHOP</span>
+                    <span class="text-slate-200">敵撃破で<strong class="text-amber-300">コイン獲得！</strong>色んな銃を購入＆強化</span>
                 </div>
             </div>
 
@@ -453,12 +606,104 @@
                 this.noiseBuffer = buffer;
             }
 
-            // レーザー・アサルトライフル射撃音
-            playShoot() {
+            // 武器ごとの専用シンセ射撃音
+            playShoot(weaponId = 'pulse') {
                 if (!this.ctx) return;
                 const now = this.ctx.currentTime;
 
-                // パンチのあるシンセ銃声
+                if (weaponId === 'shotgun') {
+                    // 重厚なプラズマ散弾ブラスト音
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+
+                    if (this.noiseBuffer) {
+                        const noise = this.ctx.createBufferSource();
+                        noise.buffer = this.noiseBuffer;
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(1600, now);
+                        const nGain = this.ctx.createGain();
+                        nGain.gain.setValueAtTime(0.35, now);
+                        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                        noise.connect(filter);
+                        filter.connect(nGain);
+                        nGain.connect(this.ctx.destination);
+                        noise.start(now);
+                        noise.stop(now + 0.17);
+                    }
+                    return;
+                }
+
+                if (weaponId === 'smg') {
+                    // 軽快で鋭い高速レーザー連射音
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(130, now + 0.055);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.065);
+                    return;
+                }
+
+                if (weaponId === 'railgun') {
+                    // 電磁加速レールガンの高出力ビーム音
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(1250, now);
+                    osc.frequency.exponentialRampToValueAtTime(65, now + 0.26);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+
+                    const sub = this.ctx.createOscillator();
+                    const sGain = this.ctx.createGain();
+                    sub.type = 'triangle';
+                    sub.frequency.setValueAtTime(240, now);
+                    sub.frequency.exponentialRampToValueAtTime(40, now + 0.24);
+                    sGain.gain.setValueAtTime(0.28, now);
+                    sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    sub.connect(sGain);
+                    sGain.connect(this.ctx.destination);
+                    sub.start(now);
+                    sub.stop(now + 0.26);
+                    return;
+                }
+
+                if (weaponId === 'nova') {
+                    // ノヴァランチャー射出音
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(280, now);
+                    osc.frequency.exponentialRampToValueAtTime(52, now + 0.2);
+                    gain.gain.setValueAtTime(0.34, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                    return;
+                }
+
+                // デフォルト: パルスライフル銃声
                 const osc = this.ctx.createOscillator();
                 const oscGain = this.ctx.createGain();
                 osc.type = 'sawtooth';
@@ -473,7 +718,6 @@
                 osc.start(now);
                 osc.stop(now + 0.1);
 
-                // 高域のアタックノイズ
                 if (this.noiseBuffer) {
                     const noise = this.ctx.createBufferSource();
                     noise.buffer = this.noiseBuffer;
@@ -491,6 +735,44 @@
                     noise.start(now);
                     noise.stop(now + 0.075);
                 }
+            }
+
+            // コイン獲得チャイム音
+            playCoin() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [987.77, 1318.51].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const t = now + idx * 0.045;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.14, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.12);
+                });
+            }
+
+            // ショップ購入・強化完了サウンド
+            playBuy() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const t = now + idx * 0.055;
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.15);
+                });
             }
 
             // ヒットマーカー音（通常 / クリティカル）
@@ -586,6 +868,46 @@
                     osc.stop(start + 0.09);
                 });
             }
+
+            // ジャンプ効果音（軽快なスラスターブースト音）
+            playJump() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(170, now);
+                osc.frequency.exponentialRampToValueAtTime(440, now + 0.13);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            // 着地効果音（重みのあるソフトな着地音）
+            playLand(impactStrength = 1.0) {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const vol = Math.min(0.26, 0.12 * impactStrength);
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(125, now);
+                osc.frequency.exponentialRampToValueAtTime(42, now + 0.1);
+
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
         }
 
         /**
@@ -597,24 +919,144 @@
         const ARENA_HALF = 27;
         const PLAYER_HEIGHT = 1.7;
         const PLAYER_RADIUS = 0.65;
-        const MAX_AMMO = 30;
-        const FIRE_INTERVAL = 0.115; // 連射間隔（秒）
-        const RELOAD_TIME = 1.15;
+        const GRAVITY = 22.0;
+        const JUMP_VELOCITY = 9.2; // 最大ジャンプ高 約1.92m（クレートや段差に登れる）
+        const STEP_UP_MARGIN = 0.35; // 足元で乗り越え可能な許容段差
+
+        // 武器カタログ定義（5種類の個性的な3D銃）
+        const WEAPON_ORDER = ['pulse', 'shotgun', 'smg', 'railgun', 'nova'];
+        const WEAPONS = {
+            pulse: {
+                id: 'pulse',
+                name: 'パルスライフル',
+                badge: 'ASSAULT',
+                desc: '扱いやすい標準フルオート銃。安定した精度と連射力。',
+                price: 0,
+                damage: 30,
+                critDamage: 68,
+                fireInterval: 0.115,
+                maxAmmo: 30,
+                reloadTime: 1.15,
+                pellets: 1,
+                spread: 0.006,
+                pierce: false,
+                aoeRadius: 0,
+                aoeDamage: 0,
+                tracerWidth: 0.016,
+                color: 0x38bdf8,
+                hex: '#38bdf8',
+                recoil: 0.062
+            },
+            shotgun: {
+                id: 'shotgun',
+                name: 'プラズマショットガン',
+                badge: 'SCATTER',
+                desc: '7発の散弾を同時発射！近〜中距離のドローンを一撃粉砕。',
+                price: 120,
+                damage: 18,
+                critDamage: 38,
+                fireInterval: 0.54,
+                maxAmmo: 8,
+                reloadTime: 1.3,
+                pellets: 7,
+                spread: 0.068,
+                pierce: false,
+                aoeRadius: 0,
+                aoeDamage: 0,
+                tracerWidth: 0.014,
+                color: 0xf59e0b,
+                hex: '#f59e0b',
+                recoil: 0.13
+            },
+            smg: {
+                id: 'smg',
+                name: 'ハイパーSMG',
+                badge: 'RAPID',
+                desc: '超高速連射＆48発大容量マガジンで圧倒的な弾幕を張る。',
+                price: 220,
+                damage: 21,
+                critDamage: 48,
+                fireInterval: 0.062,
+                maxAmmo: 48,
+                reloadTime: 0.88,
+                pellets: 1,
+                spread: 0.022,
+                pierce: false,
+                aoeRadius: 0,
+                aoeDamage: 0,
+                tracerWidth: 0.013,
+                color: 0x34d399,
+                hex: '#34d399',
+                recoil: 0.04
+            },
+            railgun: {
+                id: 'railgun',
+                name: 'レールスナイパー',
+                badge: 'PIERCE',
+                desc: '超高威力＆直線上の敵をまとめて貫通する電磁加速レーザー砲。',
+                price: 380,
+                damage: 150,
+                critDamage: 320,
+                fireInterval: 0.72,
+                maxAmmo: 6,
+                reloadTime: 1.3,
+                pellets: 1,
+                spread: 0.0,
+                pierce: true,
+                aoeRadius: 0,
+                aoeDamage: 0,
+                tracerWidth: 0.042,
+                color: 0xc084fc,
+                hex: '#c084fc',
+                recoil: 0.15
+            },
+            nova: {
+                id: 'nova',
+                name: 'ノヴァランチャー',
+                badge: 'EXPLOSIVE',
+                desc: '着弾地点で大爆発！周囲の敵をまとめて吹き飛ばす重火器。',
+                price: 580,
+                damage: 105,
+                critDamage: 195,
+                fireInterval: 0.62,
+                maxAmmo: 10,
+                reloadTime: 1.4,
+                pellets: 1,
+                spread: 0.008,
+                pierce: false,
+                aoeRadius: 4.8,
+                aoeDamage: 95,
+                tracerWidth: 0.036,
+                color: 0xfb7185,
+                hex: '#fb7185',
+                recoil: 0.14
+            }
+        };
 
         // DOM要素のキャッシュ
         const canvas = document.getElementById('game-canvas');
         const hudLayer = document.getElementById('hud-layer');
         const touchLayer = document.getElementById('touch-layer');
+        const topActionBar = document.getElementById('top-action-bar');
+        const shopModal = document.getElementById('shop-modal');
         const startScreen = document.getElementById('start-screen');
         const gameoverScreen = document.getElementById('gameover-screen');
         const damageFlash = document.getElementById('damage-flash');
 
         const hpText = document.getElementById('hp-text');
         const hpBar = document.getElementById('hp-bar');
+        const weaponNameText = document.getElementById('weapon-name-text');
         const waveText = document.getElementById('wave-text');
         const enemyCountText = document.getElementById('enemy-count-text');
         const scoreText = document.getElementById('score-text');
+        const coinText = document.getElementById('coin-text');
         const ammoText = document.getElementById('ammo-text');
+        const shopBadge = document.getElementById('shop-badge');
+        const switchWpnLabel = document.getElementById('switch-wpn-label');
+        const shopCoinText = document.getElementById('shop-coin-text');
+        const shopHpStatus = document.getElementById('shop-hp-status');
+        const shopWeaponsGrid = document.getElementById('shop-weapons-grid');
+        const buyHealBtn = document.getElementById('buy-heal-btn');
         const hitMarker = document.getElementById('hit-marker');
         const centerBanner = document.getElementById('center-banner');
         const bannerTitle = document.getElementById('banner-title');
@@ -625,6 +1067,7 @@
         const joystickKnob = document.getElementById('joystick-knob');
         const fireBtn = document.getElementById('fire-btn');
         const reloadBtn = document.getElementById('reload-btn');
+        const jumpBtn = document.getElementById('jump-btn');
         const sensSlider = document.getElementById('sens-slider');
         const sensLabel = document.getElementById('sens-label');
 
@@ -639,17 +1082,25 @@
         let enemyProjectiles = [];
         let tracers = [];
         let particles = [];
+        let coinDrops = [];
+        let explosionSpheres = [];
 
         // ゲーム状態
         const state = {
             running: false,
+            paused: false,
             hp: 100,
             maxHp: 100,
             score: 0,
+            coins: 0,
             wave: 1,
             kills: 0,
             crits: 0,
-            ammo: MAX_AMMO,
+            currentWeaponId: 'pulse',
+            ownedWeapons: ['pulse'],
+            weaponLevels: { pulse: 1, shotgun: 1, smg: 1, railgun: 1, nova: 1 },
+            weaponAmmo: { pulse: 30, shotgun: 8, smg: 48, railgun: 6, nova: 10 },
+            ammo: 30,
             reloading: false,
             reloadTimer: 0,
             fireCooldown: 0,
@@ -659,6 +1110,12 @@
             recoilOffset: 0,
             recoilPitch: 0,
             bobTime: 0,
+            footY: 0,
+            velY: 0,
+            isGrounded: true,
+            jumpDip: 0,
+            gunJumpOffsetY: 0,
+            gunJumpPitch: 0,
             sensitivity: 1.0,
             enemiesToSpawn: 0,
             spawnTimer: 0
@@ -667,7 +1124,7 @@
         // 入力管理（マルチタッチ identifier 個別追跡 + PC入力）
         const input = {
             moveX: 0,
-            moveY: 0, // 前方が負・後方が正ではなく、前進=+1 / 後退=-1に統一
+            moveY: 0, // 前進=+1 / 後退=-1
             joyTouchId: null,
             joyCenterX: 0,
             joyCenterY: 0,
@@ -677,24 +1134,34 @@
             fireTouchId: null,
             fireLastX: 0,
             fireLastY: 0,
+            jumpTouchId: null,
+            jumpLastX: 0,
+            jumpLastY: 0,
+            lastTouchTime: 0,
+            mouseLookActive: false,
+            mouseLastX: 0,
+            mouseLastY: 0,
             keys: {}
         };
 
         const raycaster = new THREE.Raycaster();
         let hitMarkerTimeout = null;
         let bannerTimeout = null;
+        const sharedSparkGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09);
+        const sharedProjGeo = new THREE.SphereGeometry(0.22, 10, 10);
 
         /**
-         * Three.js シーンとアリーナの初期化
+         * Three.js シーン・サイバーアリーナ・段差クレートの初期化
          */
         function initThree() {
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x060b19);
-            scene.fog = new THREE.FogExp2(0x060b19, 0.018);
+            scene.background = new THREE.Color(0x050814);
+            scene.fog = new THREE.FogExp2(0x050814, 0.016);
 
-            camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 130);
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 140);
             camera.rotation.order = 'YXZ';
-            camera.position.set(0, PLAYER_HEIGHT, 10);
+            camera.position.set(0, PLAYER_HEIGHT, 12);
+            scene.add(camera);
 
             renderer = new THREE.WebGLRenderer({
                 canvas: canvas,
@@ -705,124 +1172,471 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
 
             // ライティング
-            const ambient = new THREE.AmbientLight(0x88b4ff, 0.65);
+            const ambient = new THREE.AmbientLight(0x94a3b8, 0.85);
             scene.add(ambient);
 
-            const dirLight = new THREE.DirectionalLight(0xe0f2fe, 0.9);
+            const dirLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
             dirLight.position.set(18, 32, 16);
             scene.add(dirLight);
 
-            const backLight = new THREE.DirectionalLight(0xf43f5e, 0.35);
-            backLight.position.set(-20, 15, -20);
+            const backLight = new THREE.DirectionalLight(0xf43f5e, 0.45);
+            backLight.position.set(-20, 18, -22);
             scene.add(backLight);
 
-            buildArena();
-            buildFirstPersonGun();
-            scene.add(camera);
-
-            window.addEventListener('resize', onWindowResize);
-        }
-
-        /**
-         * SFタクティカルアリーナの構築
-         */
-        function buildArena() {
-            // 床ベース
-            const floorGeo = new THREE.PlaneGeometry(60, 60);
+            // 床＆サイバーグリッド
+            const floorGeo = new THREE.PlaneGeometry(ARENA_HALF * 2 + 4, ARENA_HALF * 2 + 4);
             const floorMat = new THREE.MeshStandardMaterial({
-                color: 0x0b1329,
-                roughness: 0.7,
+                color: 0x090f20,
+                roughness: 0.75,
                 metalness: 0.3
             });
             const floor = new THREE.Mesh(floorGeo, floorMat);
             floor.rotation.x = -Math.PI / 2;
             scene.add(floor);
+            obstacleMeshes.push(floor);
 
-            // サイバーグリッド
-            const grid = new THREE.GridHelper(56, 28, 0x0ea5e9, 0x1e293b);
-            grid.position.y = 0.02;
+            const grid = new THREE.GridHelper(ARENA_HALF * 2, 27, 0x0ea5e9, 0x1e293b);
+            grid.position.y = 0.01;
             scene.add(grid);
 
-            // 外周ウォール（ネオンライン入り）
+            // 外周ウォール構築
+            obstacles = [];
             const wallMat = new THREE.MeshStandardMaterial({
-                color: 0x111c38,
+                color: 0x0f172a,
                 roughness: 0.5,
-                metalness: 0.5
+                metalness: 0.6
             });
-            const neonMat = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
-
             const wallConfigs = [
-                { x: 0, z: -28, w: 56, d: 1 },
-                { x: 0, z: 28, w: 56, d: 1 },
-                { x: -28, z: 0, w: 1, d: 56 },
-                { x: 28, z: 0, w: 1, d: 56 }
+                { x: 0, z: -ARENA_HALF - 0.5, w: ARENA_HALF * 2 + 2, d: 1 },
+                { x: 0, z: ARENA_HALF + 0.5, w: ARENA_HALF * 2 + 2, d: 1 },
+                { x: -ARENA_HALF - 0.5, z: 0, w: 1, d: ARENA_HALF * 2 + 2 },
+                { x: ARENA_HALF + 0.5, z: 0, w: 1, d: ARENA_HALF * 2 + 2 }
             ];
-
             wallConfigs.forEach(cfg => {
-                const wall = new THREE.Mesh(new THREE.BoxGeometry(cfg.w, 5, cfg.d), wallMat);
-                wall.position.set(cfg.x, 2.5, cfg.z);
+                const wall = new THREE.Mesh(new THREE.BoxGeometry(cfg.w, 6, cfg.d), wallMat);
+                wall.position.set(cfg.x, 3, cfg.z);
                 scene.add(wall);
                 obstacleMeshes.push(wall);
 
-                const strip = new THREE.Mesh(new THREE.BoxGeometry(cfg.w * 0.98, 0.14, cfg.d * 1.04), neonMat);
-                strip.position.set(cfg.x, 3.8, cfg.z);
-                scene.add(strip);
+                const neon = new THREE.Mesh(
+                    new THREE.BoxGeometry(cfg.w * 0.98, 0.1, cfg.d * 0.98),
+                    new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+                );
+                neon.position.set(cfg.x, 2.2, cfg.z);
+                scene.add(neon);
             });
 
-            // アリーナ内の遮蔽物（タクティカルクレート＆ピラー）
+            // ジャンプで登れる段差・タクティカルクレート配置
             const crateMat = new THREE.MeshStandardMaterial({
                 color: 0x1e293b,
                 roughness: 0.4,
-                metalness: 0.6
+                metalness: 0.7
             });
-            const trimMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
-            const layout = [
-                { x: -9, z: -8, w: 3.0, h: 2.6, d: 3.0 },
-                { x: 9, z: -8, w: 3.0, h: 2.6, d: 3.0 },
-                { x: -9, z: 8, w: 3.0, h: 2.6, d: 3.0 },
-                { x: 9, z: 8, w: 3.0, h: 2.6, d: 3.0 },
-                { x: 0, z: -15, w: 5.0, h: 2.0, d: 2.0 },
-                { x: 0, z: 18, w: 5.0, h: 2.0, d: 2.0 },
-                { x: -16, z: 0, w: 2.2, h: 3.8, d: 4.2 },
-                { x: 16, z: 0, w: 2.2, h: 3.8, d: 4.2 }
-            ];
-
-            layout.forEach(item => {
-                const mesh = new THREE.Mesh(new THREE.BoxGeometry(item.w, item.h, item.d), crateMat);
-                mesh.position.set(item.x, item.h / 2, item.z);
+            const addCrate = (x, z, w, h, d, edgeColor = 0x34d399) => {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), crateMat);
+                mesh.position.set(x, h / 2, z);
                 scene.add(mesh);
-                obstacleMeshes.push(mesh);
 
-                // ネオンエッジ装飾
-                const trim = new THREE.Mesh(new THREE.BoxGeometry(item.w + 0.06, 0.1, item.d + 0.06), trimMat);
-                trim.position.set(item.x, item.h - 0.25, item.z);
-                scene.add(trim);
+                const edges = new THREE.EdgesGeometry(mesh.geometry);
+                const line = new THREE.LineSegments(
+                    edges,
+                    new THREE.LineBasicMaterial({ color: edgeColor })
+                );
+                mesh.add(line);
 
                 obstacles.push({
-                    minX: item.x - item.w / 2,
-                    maxX: item.x + item.w / 2,
-                    minZ: item.z - item.d / 2,
-                    maxZ: item.z + item.d / 2,
-                    maxY: item.h,
+                    minX: x - w / 2,
+                    maxX: x + w / 2,
+                    minZ: z - d / 2,
+                    maxZ: z + d / 2,
+                    height: h,
                     mesh: mesh
                 });
+                obstacleMeshes.push(mesh);
+            };
+
+            // 中央の2段プラットフォーム
+            addCrate(0, 0, 5.2, 0.85, 5.2, 0x38bdf8);
+            addCrate(0, 0, 2.6, 1.65, 2.6, 0x34d399);
+
+            // 4象限のステップ付き遮蔽物（ジャンプで高台に登れる）
+            const corners = [
+                { sx: 1, sz: 1 },
+                { sx: -1, sz: 1 },
+                { sx: 1, sz: -1 },
+                { sx: -1, sz: -1 }
+            ];
+            corners.forEach(({ sx, sz }) => {
+                addCrate(sx * 9.5, sz * 8.5, 3.0, 1.45, 3.0, 0x34d399);
+                addCrate(sx * 9.5, sz * 11.2, 2.4, 0.75, 1.8, 0x38bdf8);
+                addCrate(sx * 16.5, sz * 3.5, 2.6, 1.8, 4.2, 0x0ea5e9);
             });
 
-            // 上空に浮かぶサイバーリング装飾
-            const ringGeo = new THREE.TorusGeometry(16, 0.15, 8, 48);
-            const ringMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9 });
-            const skyRing = new THREE.Mesh(ringGeo, ringMat);
-            skyRing.rotation.x = Math.PI / 2;
-            skyRing.position.y = 14;
-            scene.add(skyRing);
+            buildFirstPersonGun();
+            window.addEventListener('resize', onWindowResize);
         }
 
         /**
-         * 一人称視点の3Dパルスライフル構築（カメラ子要素）
+         * 円柱（プレイヤー・敵）と障害物・外周壁の衝突判定
          */
+        function checkCircleObstacle(x, z, radius, footY = 0) {
+            if (
+                x - radius < -ARENA_HALF ||
+                x + radius > ARENA_HALF ||
+                z - radius < -ARENA_HALF ||
+                z + radius > ARENA_HALF
+            ) {
+                return true;
+            }
+            for (let i = 0; i < obstacles.length; i++) {
+                const o = obstacles[i];
+                // プレイヤーの足元が障害物の天面付近より高ければ上に乗れる
+                if (footY + STEP_UP_MARGIN >= o.height) continue;
+
+                const closestX = Math.max(o.minX, Math.min(x, o.maxX));
+                const closestZ = Math.max(o.minZ, Math.min(z, o.maxZ));
+                const dx = x - closestX;
+                const dz = z - closestZ;
+                if (dx * dx + dz * dz < radius * radius) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * 現在位置の足元サポート高さ（床=0 またはクレート天面）を取得
+         */
+        function getSupportHeight(x, z, radius, currentFootY) {
+            let maxH = 0;
+            const footRadius = radius * 0.78;
+            for (let i = 0; i < obstacles.length; i++) {
+                const o = obstacles[i];
+                if (o.height > currentFootY + STEP_UP_MARGIN + 0.08) continue;
+
+                const closestX = Math.max(o.minX, Math.min(x, o.maxX));
+                const closestZ = Math.max(o.minZ, Math.min(z, o.maxZ));
+                const dx = x - closestX;
+                const dz = z - closestZ;
+                if (dx * dx + dz * dz < footRadius * footRadius) {
+                    if (o.height > maxH) maxH = o.height;
+                }
+            }
+            return maxH;
+        }
+
+        /**
+         * 着弾・撃破スパークパーティクル生成
+         */
+        function spawnImpactParticles(pos, colorHex = 0x38bdf8, count = 6, speedScale = 1.0) {
+            for (let i = 0; i < count; i++) {
+                const mat = new THREE.MeshBasicMaterial({
+                    color: colorHex,
+                    transparent: true,
+                    opacity: 1
+                });
+                const mesh = new THREE.Mesh(sharedSparkGeo, mat);
+                mesh.position.copy(pos);
+                scene.add(mesh);
+
+                const vel = new THREE.Vector3(
+                    (Math.random() - 0.5) * 7 * speedScale,
+                    (Math.random() * 4.5 + 1.2) * speedScale,
+                    (Math.random() - 0.5) * 7 * speedScale
+                );
+                const life = 0.25 + Math.random() * 0.22;
+                particles.push({ mesh, vel, life, maxLife: life });
+            }
+        }
+
+        /**
+         * クロスヘア拡散・ヒットマーカー・バナー演出
+         */
+        function expandCrosshair() {
+            const top = document.getElementById('ch-top');
+            const bottom = document.getElementById('ch-bottom');
+            const left = document.getElementById('ch-left');
+            const right = document.getElementById('ch-right');
+            if (!top) return;
+
+            top.style.transform = 'translate(-50%, -4px)';
+            bottom.style.transform = 'translate(-50%, 4px)';
+            left.style.transform = 'translate(-4px, -50%)';
+            right.style.transform = 'translate(4px, -50%)';
+
+            setTimeout(() => {
+                top.style.transform = 'translate(-50%, 0)';
+                bottom.style.transform = 'translate(-50%, 0)';
+                left.style.transform = 'translate(0, -50%)';
+                right.style.transform = 'translate(0, -50%)';
+            }, 65);
+        }
+
+        function triggerHitMarker(isCrit) {
+            hitMarker.classList.remove('crit');
+            if (isCrit) hitMarker.classList.add('crit');
+            hitMarker.classList.add('active');
+            if (hitMarkerTimeout) clearTimeout(hitMarkerTimeout);
+            hitMarkerTimeout = setTimeout(() => {
+                hitMarker.classList.remove('active');
+            }, 95);
+        }
+
+        function showBanner(title, sub) {
+            bannerTitle.textContent = title;
+            bannerSub.textContent = sub;
+            centerBanner.style.opacity = '1';
+            if (bannerTimeout) clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => {
+                centerBanner.style.opacity = '0';
+            }, 1800);
+        }
+
+        function startWave(waveNum) {
+            state.wave = waveNum;
+            state.enemiesToSpawn = 4 + waveNum * 2;
+            state.spawnTimer = 0.4;
+            showBanner(`WAVE ${waveNum}`, waveNum === 1 ? '迎撃開始' : 'シールド+20 回復！');
+            updateHUD();
+        }
+
+        function damagePlayer(amount) {
+            if (!state.running || state.paused) return;
+            state.hp = Math.max(0, state.hp - amount);
+            sound.playDamage();
+            damageFlash.style.opacity = '0.9';
+            setTimeout(() => {
+                damageFlash.style.opacity = '0';
+            }, 160);
+            updateHUD();
+
+            if (state.hp <= 0) {
+                triggerGameOver();
+            }
+        }
+
+        function spawnEnemyProjectile(originPos) {
+            const mat = new THREE.MeshBasicMaterial({ color: 0xff2a5f });
+            const mesh = new THREE.Mesh(sharedProjGeo, mat);
+            mesh.position.copy(originPos);
+            scene.add(mesh);
+
+            const target = new THREE.Vector3(
+                camera.position.x,
+                camera.position.y - 0.25,
+                camera.position.z
+            );
+            const dir = target.sub(originPos).normalize();
+            const speed = 10.5 + Math.min(5, state.wave * 0.45);
+
+            enemyProjectiles.push({
+                mesh: mesh,
+                vel: dir.multiplyScalar(speed),
+                life: 3.5
+            });
+        }
+
+        /**
+         * ジャンプ発動処理
+         */
+        function triggerJump() {
+            if (!state.running || state.paused) return;
+            if (state.isGrounded) {
+                state.velY = JUMP_VELOCITY;
+                state.isGrounded = false;
+                state.gunJumpOffsetY = -0.04;
+                state.gunJumpPitch = 0.07;
+                sound.playJump();
+            }
+        }
+
+        /**
+         * タッチ状態の安全なリセット
+         */
+        function resetTouches() {
+            input.moveX = 0;
+            input.moveY = 0;
+            input.joyTouchId = null;
+            input.lookTouchId = null;
+            input.fireTouchId = null;
+            input.jumpTouchId = null;
+            input.mouseLookActive = false;
+            state.isFiring = false;
+            joystickKnob.style.transform = 'translate(0px, 0px)';
+            fireBtn.classList.remove('pressed');
+            jumpBtn.classList.remove('pressed');
+        }
+
+        /**
+         * iPhone マルチタッチ制御（Touch.identifier 個別追跡）
+         * スティック移動 + 右手エイム + 射撃/ジャンプ押下中のドラッグ照準微調整に完全対応
+         */
+        function setupTouchControls() {
+            const applyLookDelta = (dx, dy) => {
+                const lookSpeed = 0.0042 * state.sensitivity;
+                state.yaw -= dx * lookSpeed;
+                state.pitch -= dy * lookSpeed;
+                state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch));
+            };
+
+            const updateJoystick = (clientX, clientY) => {
+                const maxRadius = 42;
+                let dx = clientX - input.joyCenterX;
+                let dy = clientY - input.joyCenterY;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxRadius) {
+                    dx = (dx / dist) * maxRadius;
+                    dy = (dy / dist) * maxRadius;
+                }
+                joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+                input.moveX = dx / maxRadius;
+                input.moveY = -dy / maxRadius;
+            };
+
+            touchLayer.addEventListener('touchstart', e => {
+                input.lastTouchTime = performance.now();
+                if (!state.running || state.paused) return;
+                e.preventDefault();
+
+                const joyRect = joystickZone.getBoundingClientRect();
+                const fireRect = fireBtn.getBoundingClientRect();
+                const jumpRect = jumpBtn.getBoundingClientRect();
+                const reloadRect = reloadBtn.getBoundingClientRect();
+
+                const isInside = (t, r, pad = 10) =>
+                    t.clientX >= r.left - pad &&
+                    t.clientX <= r.right + pad &&
+                    t.clientY >= r.top - pad &&
+                    t.clientY <= r.bottom + pad;
+
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const t = e.changedTouches[i];
+
+                    if (isInside(t, reloadRect, 8)) {
+                        startReload();
+                        continue;
+                    }
+
+                    if (input.fireTouchId === null && isInside(t, fireRect, 10)) {
+                        input.fireTouchId = t.identifier;
+                        input.fireLastX = t.clientX;
+                        input.fireLastY = t.clientY;
+                        state.isFiring = true;
+                        fireBtn.classList.add('pressed');
+                        if (state.fireCooldown <= 0) fireWeapon();
+                        continue;
+                    }
+
+                    if (input.jumpTouchId === null && isInside(t, jumpRect, 10)) {
+                        input.jumpTouchId = t.identifier;
+                        input.jumpLastX = t.clientX;
+                        input.jumpLastY = t.clientY;
+                        jumpBtn.classList.add('pressed');
+                        triggerJump();
+                        continue;
+                    }
+
+                    if (input.joyTouchId === null && isInside(t, joyRect, 18)) {
+                        input.joyTouchId = t.identifier;
+                        input.joyCenterX = joyRect.left + joyRect.width / 2;
+                        input.joyCenterY = joyRect.top + joyRect.height / 2;
+                        updateJoystick(t.clientX, t.clientY);
+                        continue;
+                    }
+
+                    if (input.lookTouchId === null) {
+                        input.lookTouchId = t.identifier;
+                        input.lookLastX = t.clientX;
+                        input.lookLastY = t.clientY;
+                    }
+                }
+            }, { passive: false });
+
+            touchLayer.addEventListener('touchmove', e => {
+                if (!state.running || state.paused) return;
+                e.preventDefault();
+
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const t = e.changedTouches[i];
+
+                    if (t.identifier === input.joyTouchId) {
+                        updateJoystick(t.clientX, t.clientY);
+                    } else if (t.identifier === input.lookTouchId) {
+                        applyLookDelta(t.clientX - input.lookLastX, t.clientY - input.lookLastY);
+                        input.lookLastX = t.clientX;
+                        input.lookLastY = t.clientY;
+                    } else if (t.identifier === input.fireTouchId) {
+                        // FIREボタンを押したままドラッグで照準微調整も可能
+                        applyLookDelta(t.clientX - input.fireLastX, t.clientY - input.fireLastY);
+                        input.fireLastX = t.clientX;
+                        input.fireLastY = t.clientY;
+                    } else if (t.identifier === input.jumpTouchId) {
+                        applyLookDelta(t.clientX - input.jumpLastX, t.clientY - input.jumpLastY);
+                        input.jumpLastX = t.clientX;
+                        input.jumpLastY = t.clientY;
+                    }
+                }
+            }, { passive: false });
+
+            const handleTouchEnd = e => {
+                input.lastTouchTime = performance.now();
+                e.preventDefault();
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const t = e.changedTouches[i];
+
+                    if (t.identifier === input.joyTouchId) {
+                        input.joyTouchId = null;
+                        input.moveX = 0;
+                        input.moveY = 0;
+                        joystickKnob.style.transform = 'translate(0px, 0px)';
+                    } else if (t.identifier === input.lookTouchId) {
+                        input.lookTouchId = null;
+                    } else if (t.identifier === input.fireTouchId) {
+                        input.fireTouchId = null;
+                        state.isFiring = false;
+                        fireBtn.classList.remove('pressed');
+                    } else if (t.identifier === input.jumpTouchId) {
+                        input.jumpTouchId = null;
+                        jumpBtn.classList.remove('pressed');
+                    }
+                }
+            };
+
+            touchLayer.addEventListener('touchend', handleTouchEnd, { passive: false });
+            touchLayer.addEventListener('touchcancel', handleTouchEnd, { passive: false });
+        }
+
+        /**
+         * 一人称視点の3D銃グループ初期化＆武器モデル切り替え構築
+         */
+        function getCurrentWeapon() {
+            return WEAPONS[state.currentWeaponId] || WEAPONS.pulse;
+        }
+
+        function getWeaponDamageMultiplier(weaponId) {
+            const lv = state.weaponLevels[weaponId] || 1;
+            return 1 + (lv - 1) * 0.25;
+        }
+
         function buildFirstPersonGun() {
             gunGroup = new THREE.Group();
+            gunGroup.position.set(0.24, -0.23, -0.44);
+            camera.add(gunGroup);
+            rebuildGunModel('pulse');
+        }
+
+        function rebuildGunModel(weaponId) {
+            if (!gunGroup) return;
+
+            // 既存メッシュをクリーンアップ
+            while (gunGroup.children.length > 0) {
+                const child = gunGroup.children[0];
+                gunGroup.remove(child);
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) child.material.dispose();
+            }
+
+            const wpn = WEAPONS[weaponId] || WEAPONS.pulse;
 
             const bodyMat = new THREE.MeshStandardMaterial({
                 color: 0x1e293b,
@@ -834,46 +1648,146 @@
                 roughness: 0.5,
                 metalness: 0.8
             });
-            const glowCyan = new THREE.MeshBasicMaterial({ color: 0x00f5ff });
+            const accentMat = new THREE.MeshBasicMaterial({ color: wpn.color });
 
-            // メインレシーバー
-            const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.52), bodyMat);
-            gunGroup.add(receiver);
+            let muzzleZ = -0.64;
+            let muzzleY = 0.025;
 
-            // バレル（銃身）
-            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.38, 12), darkMat);
-            barrel.rotation.x = Math.PI / 2;
-            barrel.position.set(0, 0.025, -0.38);
-            gunGroup.add(barrel);
+            if (weaponId === 'shotgun') {
+                // プラズマショットガン：重厚な上下2連ワイドバレル＋ヒートシンク
+                const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.15, 0.48), bodyMat);
+                gunGroup.add(receiver);
 
-            // バレルシュラウド
-            const shroud = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.09, 0.26), darkMat);
-            shroud.position.set(0, 0.015, -0.30);
-            gunGroup.add(shroud);
+                const topBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.42, 12), darkMat);
+                topBarrel.rotation.x = Math.PI / 2;
+                topBarrel.position.set(0, 0.045, -0.36);
+                gunGroup.add(topBarrel);
 
-            // サイドのエネルギーライン
-            const energyStrip = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.022, 0.38), glowCyan);
-            energyStrip.position.set(0, 0.025, -0.08);
-            gunGroup.add(energyStrip);
+                const botBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.42, 12), darkMat);
+                botBarrel.rotation.x = Math.PI / 2;
+                botBarrel.position.set(0, -0.015, -0.36);
+                gunGroup.add(botBarrel);
 
-            // ホロサイトフレーム＋残弾ゲージバー
-            const sightBase = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.11), darkMat);
-            sightBase.position.set(0, 0.095, -0.04);
-            gunGroup.add(sightBase);
+                const pump = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.22), bodyMat);
+                pump.position.set(0, -0.02, -0.32);
+                gunGroup.add(pump);
 
-            const sightGlass = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.05, 0.036),
-                new THREE.MeshBasicMaterial({ color: 0x00f5ff, transparent: true, opacity: 0.38, side: THREE.DoubleSide })
-            );
-            sightGlass.position.set(0, 0.105, -0.07);
-            gunGroup.add(sightGlass);
+                const heatStrip = new THREE.Mesh(new THREE.BoxGeometry(0.146, 0.026, 0.32), accentMat);
+                heatStrip.position.set(0, 0.04, -0.06);
+                gunGroup.add(heatStrip);
+                muzzleZ = -0.61;
+            } else if (weaponId === 'smg') {
+                // ハイパーSMG：コンパクトなブルパップ筐体＋デュアルエネルギーセル
+                const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.13, 0.38), bodyMat);
+                gunGroup.add(receiver);
+
+                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.24, 10), darkMat);
+                barrel.rotation.x = Math.PI / 2;
+                barrel.position.set(0, 0.02, -0.27);
+                gunGroup.add(barrel);
+
+                const cellL = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 10), accentMat);
+                cellL.rotation.x = Math.PI / 2;
+                cellL.position.set(-0.055, 0.01, -0.05);
+                gunGroup.add(cellL);
+
+                const cellR = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 10), accentMat);
+                cellR.rotation.x = Math.PI / 2;
+                cellR.position.set(0.055, 0.01, -0.05);
+                gunGroup.add(cellR);
+                muzzleZ = -0.44;
+            } else if (weaponId === 'railgun') {
+                // レールスナイパー：長銃身ツインレール＋3連加速リング＋高倍率スコープ
+                const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.54), darkMat);
+                gunGroup.add(receiver);
+
+                const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.56), bodyMat);
+                railTop.position.set(0, 0.055, -0.46);
+                gunGroup.add(railTop);
+
+                const railBot = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.56), bodyMat);
+                railBot.position.set(0, -0.01, -0.46);
+                gunGroup.add(railBot);
+
+                const coreRod = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.52), accentMat);
+                coreRod.position.set(0, 0.022, -0.44);
+                gunGroup.add(coreRod);
+
+                [-0.30, -0.46, -0.62].forEach(zPos => {
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.009, 8, 18), accentMat);
+                    ring.position.set(0, 0.022, zPos);
+                    gunGroup.add(ring);
+                });
+
+                const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.24, 12), bodyMat);
+                scope.rotation.x = Math.PI / 2;
+                scope.position.set(0, 0.115, -0.06);
+                gunGroup.add(scope);
+                muzzleZ = -0.78;
+            } else if (weaponId === 'nova') {
+                // ノヴァランチャー：大口径キャノン砲身＋回転式プラズマドラムマガジン
+                const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.48), darkMat);
+                gunGroup.add(receiver);
+
+                const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.18, 14), bodyMat);
+                drum.rotation.x = Math.PI / 2;
+                drum.position.set(0, -0.01, -0.08);
+                gunGroup.add(drum);
+
+                const drumGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.05, 14), accentMat);
+                drumGlow.rotation.x = Math.PI / 2;
+                drumGlow.position.set(0, -0.01, -0.08);
+                gunGroup.add(drumGlow);
+
+                const cannonTube = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.052, 0.40, 14), bodyMat);
+                cannonTube.rotation.x = Math.PI / 2;
+                cannonTube.position.set(0, 0.03, -0.38);
+                gunGroup.add(cannonTube);
+
+                const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.011, 8, 18), accentMat);
+                muzzleRing.position.set(0, 0.03, -0.58);
+                gunGroup.add(muzzleRing);
+                muzzleZ = -0.63;
+                muzzleY = 0.03;
+            } else {
+                // パルスライフル（初期銃）
+                const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.52), bodyMat);
+                gunGroup.add(receiver);
+
+                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.38, 12), darkMat);
+                barrel.rotation.x = Math.PI / 2;
+                barrel.position.set(0, 0.025, -0.38);
+                gunGroup.add(barrel);
+
+                const shroud = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.09, 0.26), darkMat);
+                shroud.position.set(0, 0.015, -0.30);
+                gunGroup.add(shroud);
+
+                const energyStrip = new THREE.Mesh(new THREE.BoxGeometry(0.116, 0.022, 0.38), accentMat);
+                energyStrip.position.set(0, 0.025, -0.08);
+                gunGroup.add(energyStrip);
+            }
+
+            // 共通ホロサイト（レールガン以外）
+            if (weaponId !== 'railgun') {
+                const sightBase = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.055, 0.11), darkMat);
+                sightBase.position.set(0, 0.098, -0.04);
+                gunGroup.add(sightBase);
+
+                const sightGlass = new THREE.Mesh(
+                    new THREE.PlaneGeometry(0.05, 0.036),
+                    new THREE.MeshBasicMaterial({ color: wpn.color, transparent: true, opacity: 0.4, side: THREE.DoubleSide })
+                );
+                sightGlass.position.set(0, 0.108, -0.07);
+                gunGroup.add(sightGlass);
+            }
 
             // 銃背面の残弾インジケーターバー
             ammoBarMesh = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.06, 0.016),
-                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                new THREE.PlaneGeometry(0.064, 0.018),
+                new THREE.MeshBasicMaterial({ color: wpn.color })
             );
-            ammoBarMesh.position.set(0, 0.08, 0.262);
+            ammoBarMesh.position.set(0, 0.08, 0.275);
             gunGroup.add(ammoBarMesh);
 
             // グリップ
@@ -883,24 +1797,22 @@
             gunGroup.add(grip);
 
             // マズルフラッシュメッシュ
-            const flashGeo = new THREE.ConeGeometry(0.09, 0.26, 7);
+            const flashGeo = new THREE.ConeGeometry(0.095, 0.28, 7);
             const flashMat = new THREE.MeshBasicMaterial({
-                color: 0xfff3a1,
+                color: wpn.color,
                 transparent: true,
                 opacity: 0
             });
             muzzleFlashMesh = new THREE.Mesh(flashGeo, flashMat);
             muzzleFlashMesh.rotation.x = -Math.PI / 2;
-            muzzleFlashMesh.position.set(0, 0.025, -0.64);
+            muzzleFlashMesh.position.set(0, muzzleY, muzzleZ);
             gunGroup.add(muzzleFlashMesh);
 
-            muzzleLight = new THREE.PointLight(0x38bdf8, 0, 6);
-            muzzleLight.position.set(0, 0.05, -0.65);
+            muzzleLight = new THREE.PointLight(wpn.color, 0, 7);
+            muzzleLight.position.set(0, muzzleY + 0.03, muzzleZ);
             gunGroup.add(muzzleLight);
 
-            // 右手元の定位置
-            gunGroup.position.set(0.24, -0.23, -0.44);
-            camera.add(gunGroup);
+            updateAmmoBar();
         }
 
         /**
@@ -1015,102 +1927,119 @@
         }
 
         /**
-         * 円柱とアリーナ障害物の衝突判定
-         */
-        function checkCircleObstacle(x, z, radius) {
-            if (x < -ARENA_HALF + radius || x > ARENA_HALF - radius ||
-                z < -ARENA_HALF + radius || z > ARENA_HALF - radius) {
-                return true;
-            }
-            for (let i = 0; i < obstacles.length; i++) {
-                const b = obstacles[i];
-                const closestX = Math.max(b.minX, Math.min(x, b.maxX));
-                const closestZ = Math.max(b.minZ, Math.min(z, b.maxZ));
-                const dx = x - closestX;
-                const dz = z - closestZ;
-                if (dx * dx + dz * dz < radius * radius) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        /**
-         * 射撃処理（レイキャスト判定 + 弾道トレーサー + 反動）
+         * 射撃処理（武器ごとの散弾・貫通・範囲爆発・レイキャスト対応）
          */
         function fireWeapon() {
-            if (!state.running || state.reloading) return;
+            if (!state.running || state.paused || state.reloading) return;
 
+            const wpn = getCurrentWeapon();
             if (state.ammo <= 0) {
                 startReload();
                 return;
             }
 
             state.ammo--;
-            state.fireCooldown = FIRE_INTERVAL;
-            sound.playShoot();
+            state.weaponAmmo[wpn.id] = state.ammo;
+            state.fireCooldown = wpn.fireInterval;
+            sound.playShoot(wpn.id);
 
             // 反動アニメーション加算
-            state.recoilOffset = Math.min(0.11, state.recoilOffset + 0.065);
-            state.recoilPitch = Math.min(0.14, state.recoilPitch + 0.07);
+            state.recoilOffset = Math.min(0.16, state.recoilOffset + wpn.recoil);
+            state.recoilPitch = Math.min(0.20, state.recoilPitch + wpn.recoil * 1.05);
             expandCrosshair();
 
             // マズルフラッシュ発光
             muzzleFlashMesh.material.opacity = 0.95;
             muzzleFlashMesh.rotation.z = Math.random() * Math.PI * 2;
-            muzzleLight.intensity = 2.4;
+            muzzleLight.intensity = 2.6;
 
-            // 画面中央からレイキャスト
-            raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
-
-            // 検査対象（障害物 + 全エネミーのパーツ）
-            const hitTargets = [...obstacleMeshes];
-            enemies.forEach(e => {
-                e.group.children.forEach(child => {
-                    if (child.userData && child.userData.enemy) {
-                        hitTargets.push(child);
-                    }
-                });
-            });
-
-            const intersects = raycaster.intersectObjects(hitTargets, false);
-            let endPoint = new THREE.Vector3();
-            raycaster.ray.at(65, endPoint);
-
-            if (intersects.length > 0) {
-                const hit = intersects[0];
-                endPoint.copy(hit.point);
-
-                if (hit.object.userData && hit.object.userData.enemy) {
-                    const targetEnemy = hit.object.userData.enemy;
-                    const isCore = hit.object.userData.isCore;
-                    const dmg = isCore ? 68 : 30;
-
-                    targetEnemy.hp -= dmg;
-                    targetEnemy.hitFlashTimer = 0.09;
-                    targetEnemy.armorMat.emissive.setHex(0xffffff);
-                    targetEnemy.armorMat.emissiveIntensity = 0.9;
-
-                    if (isCore) {
-                        state.crits++;
-                    }
-                    sound.playHit(isCore);
-                    triggerHitMarker(isCore);
-                    spawnImpactParticles(hit.point, isCore ? 0xff2a5f : 0x38bdf8, isCore ? 12 : 6);
-
-                    if (targetEnemy.hp <= 0) {
-                        destroyEnemy(targetEnemy, isCore);
-                    }
-                } else {
-                    // 壁やクレート着弾スパーク
-                    spawnImpactParticles(hit.point, 0xfacc15, 5);
-                }
-            }
-
-            // 銃口ワールド座標から着弾点へ弾道トレーサー描画
+            const dmgMult = getWeaponDamageMultiplier(wpn.id);
             const muzzleWorld = new THREE.Vector3();
             muzzleFlashMesh.getWorldPosition(muzzleWorld);
-            spawnTracer(muzzleWorld, endPoint);
+
+            let anyHit = false;
+            let anyCrit = false;
+
+            for (let p = 0; p < wpn.pellets; p++) {
+                const spreadX = (Math.random() - 0.5) * wpn.spread * 2;
+                const spreadY = (Math.random() - 0.5) * wpn.spread * 2;
+                raycaster.setFromCamera(new THREE.Vector2(spreadX, spreadY), camera);
+
+                const hitTargets = [...obstacleMeshes];
+                enemies.forEach(e => {
+                    e.group.children.forEach(child => {
+                        if (child.userData && child.userData.enemy) {
+                            hitTargets.push(child);
+                        }
+                    });
+                });
+
+                const intersects = raycaster.intersectObjects(hitTargets, false);
+                const endPoint = new THREE.Vector3();
+                raycaster.ray.at(65, endPoint);
+
+                if (wpn.pierce) {
+                    // レールスナイパー：壁に当たるまでの全ドローンを貫通攻撃
+                    let wallDist = 65;
+                    for (let k = 0; k < intersects.length; k++) {
+                        const h = intersects[k];
+                        if (!h.object.userData || !h.object.userData.enemy) {
+                            wallDist = h.distance;
+                            endPoint.copy(h.point);
+                            spawnImpactParticles(h.point, wpn.color, 6);
+                            break;
+                        }
+                    }
+
+                    // 同一ドローンへの多段ヒットを防ぎつつコア命中を優先集計
+                    const hitEnemyMap = new Map();
+                    for (let k = 0; k < intersects.length; k++) {
+                        const h = intersects[k];
+                        if (h.distance > wallDist) break;
+                        if (h.object.userData && h.object.userData.enemy) {
+                            const enemyObj = h.object.userData.enemy;
+                            const prev = hitEnemyMap.get(enemyObj);
+                            if (!prev || (!prev.isCore && h.object.userData.isCore)) {
+                                hitEnemyMap.set(enemyObj, { isCore: h.object.userData.isCore, point: h.point });
+                            }
+                        }
+                    }
+
+                    hitEnemyMap.forEach((info, targetEnemy) => {
+                        const dmg = Math.round((info.isCore ? wpn.critDamage : wpn.damage) * dmgMult);
+                        applyDamageToEnemy(targetEnemy, dmg, info.isCore, info.point, wpn.color);
+                        anyHit = true;
+                        if (info.isCore) anyCrit = true;
+                    });
+                } else if (intersects.length > 0) {
+                    const hit = intersects[0];
+                    endPoint.copy(hit.point);
+
+                    if (hit.object.userData && hit.object.userData.enemy) {
+                        const targetEnemy = hit.object.userData.enemy;
+                        const isCore = hit.object.userData.isCore;
+                        const dmg = Math.round((isCore ? wpn.critDamage : wpn.damage) * dmgMult);
+                        applyDamageToEnemy(targetEnemy, dmg, isCore, hit.point, wpn.color);
+                        anyHit = true;
+                        if (isCore) anyCrit = true;
+                    } else {
+                        spawnImpactParticles(hit.point, 0xfacc15, 4);
+                    }
+
+                    // ノヴァランチャー：着弾地点でプラズマ範囲爆発
+                    if (wpn.aoeRadius > 0) {
+                        const blastHit = triggerNovaExplosion(endPoint, wpn.aoeRadius, Math.round(wpn.aoeDamage * dmgMult));
+                        if (blastHit) anyHit = true;
+                    }
+                }
+
+                spawnTracer(muzzleWorld, endPoint, wpn.color, wpn.tracerWidth, wpn.pierce ? 0.16 : 0.08);
+            }
+
+            if (anyHit) {
+                sound.playHit(anyCrit);
+                triggerHitMarker(anyCrit);
+            }
 
             updateAmmoBar();
             updateHUD();
@@ -1121,52 +2050,138 @@
         }
 
         /**
+         * 敵ドローンへのダメージ適用共通ヘルパー
+         */
+        function applyDamageToEnemy(targetEnemy, dmg, isCore, hitPoint, weaponColor) {
+            if (enemies.indexOf(targetEnemy) === -1) return;
+            targetEnemy.hp -= dmg;
+            targetEnemy.hitFlashTimer = 0.09;
+            targetEnemy.armorMat.emissive.setHex(0xffffff);
+            targetEnemy.armorMat.emissiveIntensity = 0.9;
+
+            if (isCore) {
+                state.crits++;
+            }
+            spawnImpactParticles(hitPoint, isCore ? 0xff2a5f : weaponColor, isCore ? 10 : 5);
+
+            if (targetEnemy.hp <= 0) {
+                destroyEnemy(targetEnemy, isCore);
+            }
+        }
+
+        /**
+         * ノヴァランチャーの範囲爆発処理
+         */
+        function triggerNovaExplosion(centerPos, radius, maxBlastDmg) {
+            sound.playExplosion();
+            spawnImpactParticles(centerPos, 0xfb7185, 14, 1.6);
+            spawnImpactParticles(centerPos, 0xfacc15, 10, 1.3);
+
+            // 3D爆発ドームエフェクト
+            const sphereGeo = new THREE.SphereGeometry(1, 16, 16);
+            const sphereMat = new THREE.MeshBasicMaterial({
+                color: 0xfb7185,
+                transparent: true,
+                opacity: 0.55,
+                side: THREE.DoubleSide
+            });
+            const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+            sphere.position.copy(centerPos);
+            sphere.scale.setScalar(0.3);
+            scene.add(sphere);
+            explosionSpheres.push({ mesh: sphere, maxRadius: radius, life: 0.24, maxLife: 0.24 });
+
+            let hitSomeone = false;
+            // 配列逆順コピーで複数同時撃破に安全対応
+            const snapshot = [...enemies];
+            snapshot.forEach(e => {
+                const dist = e.group.position.distanceTo(centerPos);
+                if (dist <= radius) {
+                    const falloff = 1 - (dist / radius) * 0.45;
+                    const dmg = Math.max(25, Math.round(maxBlastDmg * falloff));
+                    applyDamageToEnemy(e, dmg, false, e.group.position, 0xfacc15);
+                    hitSomeone = true;
+                }
+            });
+            return hitSomeone;
+        }
+
+        /**
          * 弾道レーザートレーサー生成
          */
-        function spawnTracer(startPos, endPos) {
+        function spawnTracer(startPos, endPos, colorHex = 0x38bdf8, width = 0.016, duration = 0.075) {
             const dist = startPos.distanceTo(endPos);
             if (dist < 0.4) return;
 
-            const geo = new THREE.CylinderGeometry(0.016, 0.016, dist, 6);
+            const geo = new THREE.CylinderGeometry(width, width, dist, 6);
             geo.rotateX(Math.PI / 2);
             const mat = new THREE.MeshBasicMaterial({
-                color: 0x38bdf8,
+                color: colorHex,
                 transparent: true,
-                opacity: 0.85
+                opacity: 0.9
             });
             const mesh = new THREE.Mesh(geo, mat);
             mesh.position.copy(startPos).lerp(endPos, 0.5);
             mesh.lookAt(endPos);
             scene.add(mesh);
 
-            tracers.push({ mesh, life: 0.075, maxLife: 0.075 });
+            tracers.push({ mesh, life: duration, maxLife: duration });
         }
 
         /**
-         * 着弾・撃破パーティクルエフェクト
+         * 撃破時の3Dゴールドコイン放出（バウンド後にプレイヤーへ高速マグネット吸収）
          */
-        function spawnImpactParticles(pos, colorHex, count, speedScale = 1) {
-            const geo = new THREE.BoxGeometry(0.11 * speedScale, 0.11 * speedScale, 0.11 * speedScale);
+        function spawnCoinDrops(originPos, totalValue, count = 3) {
+            const baseVal = Math.floor(totalValue / count);
+            const remainder = totalValue % count;
+
             for (let i = 0; i < count; i++) {
-                const mat = new THREE.MeshBasicMaterial({
-                    color: colorHex,
-                    transparent: true,
-                    opacity: 1
-                });
-                const p = new THREE.Mesh(geo, mat);
-                p.position.copy(pos);
-                const vel = new THREE.Vector3(
-                    (Math.random() - 0.5) * 8 * speedScale,
-                    (Math.random() - 0.2) * 7 * speedScale,
-                    (Math.random() - 0.5) * 8 * speedScale
+                const val = baseVal + (i === 0 ? remainder : 0);
+                const coinGroup = new THREE.Group();
+
+                const disc = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.24, 0.24, 0.06, 14),
+                    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
                 );
-                scene.add(p);
-                particles.push({ mesh: p, vel, life: 0.42, maxLife: 0.42 });
+                disc.rotation.x = Math.PI / 2;
+                coinGroup.add(disc);
+
+                const rim = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.24, 0.03, 6, 14),
+                    new THREE.MeshBasicMaterial({ color: 0xfef08a })
+                );
+                coinGroup.add(rim);
+
+                coinGroup.position.copy(originPos);
+                scene.add(coinGroup);
+
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.8;
+                const vel = new THREE.Vector3(
+                    Math.cos(angle) * (2.5 + Math.random() * 2.0),
+                    3.2 + Math.random() * 2.0,
+                    Math.sin(angle) * (2.5 + Math.random() * 2.0)
+                );
+
+                coinDrops.push({
+                    mesh: coinGroup,
+                    vel: vel,
+                    value: val,
+                    age: 0
+                });
             }
         }
 
+        function collectCoin(amount) {
+            state.coins += amount;
+            sound.playCoin();
+            coinText.classList.remove('coin-bump');
+            void coinText.offsetWidth;
+            coinText.classList.add('coin-bump');
+            updateHUD();
+        }
+
         /**
-         * エネミー撃破処理
+         * エネミー撃破処理（スコア＋3Dコインドロップ）
          */
         function destroyEnemy(enemy, wasCrit) {
             const idx = enemies.indexOf(enemy);
@@ -1176,6 +2191,10 @@
             sound.playExplosion();
             spawnImpactParticles(enemy.group.position, 0x38bdf8, 14, 1.5);
             spawnImpactParticles(enemy.group.position, 0xff2a5f, 10, 1.3);
+
+            // 敵に応じたコインをドロップ（コア撃破でボーナス加算）
+            const coinReward = (enemy.isHeavy ? 60 : 30) + (wasCrit ? 15 : 0);
+            spawnCoinDrops(enemy.group.position, coinReward, enemy.isHeavy ? 5 : 3);
 
             scene.remove(enemy.group);
 
@@ -1197,41 +2216,168 @@
          * リロード開始
          */
         function startReload() {
-            if (state.reloading || state.ammo === MAX_AMMO) return;
+            const wpn = getCurrentWeapon();
+            if (state.reloading || state.ammo === wpn.maxAmmo) return;
             state.reloading = true;
-            state.reloadTimer = RELOAD_TIME;
+            state.reloadTimer = wpn.reloadTime;
             reloadIndicator.classList.remove('hidden');
             reloadBtn.classList.add('reloading');
+            updateHUD();
             sound.playReload();
         }
 
         /**
-         * ウェーブ開始処理
+         * 武器装備・切替・ショップ管理
          */
-        function startWave(waveNum) {
-            state.enemiesToSpawn = 4 + waveNum * 2;
-            state.spawnTimer = 0.4;
-            showBanner(`WAVE ${waveNum}`, waveNum === 1 ? 'ドローン部隊を迎撃せよ' : 'シールド +20 回復！敵増援接近');
+        function equipWeapon(weaponId) {
+            if (!WEAPONS[weaponId] || !state.ownedWeapons.includes(weaponId)) return;
+
+            // 現在の銃の残弾を保存
+            state.weaponAmmo[state.currentWeaponId] = state.ammo;
+
+            // リロード中だった場合は解除
+            state.reloading = false;
+            reloadIndicator.classList.add('hidden');
+            reloadBtn.classList.remove('reloading');
+
+            state.currentWeaponId = weaponId;
+            state.ammo = state.weaponAmmo[weaponId];
+            state.fireCooldown = 0.12;
+
+            rebuildGunModel(weaponId);
+            updateHUD();
+
+            if (state.ammo <= 0) {
+                startReload();
+            }
+        }
+
+        function cycleOwnedWeapon() {
+            if (!state.running || state.paused) return;
+            if (state.ownedWeapons.length <= 1) {
+                openShop();
+                return;
+            }
+            const curIdx = state.ownedWeapons.indexOf(state.currentWeaponId);
+            const nextId = state.ownedWeapons[(curIdx + 1) % state.ownedWeapons.length];
+            equipWeapon(nextId);
+            sound.playReload();
+        }
+
+        function getUpgradeCost(weaponId) {
+            const lv = state.weaponLevels[weaponId] || 1;
+            return 140 * lv;
+        }
+
+        function hasAffordableNewWeapon() {
+            return WEAPON_ORDER.some(id => !state.ownedWeapons.includes(id) && state.coins >= WEAPONS[id].price);
+        }
+
+        function openShop() {
+            if (!state.running) return;
+            state.paused = true;
+            state.isFiring = false;
+            input.keys = {};
+            resetTouches();
+            if ((document.pointerLockElement || document.webkitPointerLockElement) && document.exitPointerLock) {
+                document.exitPointerLock();
+            }
+            renderShop();
+            shopModal.classList.remove('hidden');
+        }
+
+        function closeShop() {
+            state.paused = false;
+            input.keys = {};
+            shopModal.classList.add('hidden');
+            if (document.activeElement && document.activeElement.blur) {
+                document.activeElement.blur();
+            }
             updateHUD();
         }
 
-        /**
-         * プレイヤー被弾処理
-         */
-        function damagePlayer(amount) {
-            if (!state.running) return;
-            state.hp = Math.max(0, state.hp - amount);
-            sound.playDamage();
-            updateHUD();
+        function renderShop() {
+            shopCoinText.textContent = `🪙 ${state.coins.toLocaleString()}`;
+            shopHpStatus.textContent = `現在HP: ${Math.ceil(state.hp)} / ${state.maxHp}`;
+            buyHealBtn.disabled = state.hp >= state.maxHp || state.coins < 80;
 
-            damageFlash.style.opacity = '1';
-            setTimeout(() => {
-                damageFlash.style.opacity = '0';
-            }, 160);
+            shopWeaponsGrid.innerHTML = '';
 
-            if (state.hp <= 0) {
-                triggerGameOver();
-            }
+            WEAPON_ORDER.forEach(id => {
+                const wpn = WEAPONS[id];
+                const isOwned = state.ownedWeapons.includes(id);
+                const isEquipped = state.currentWeaponId === id;
+                const lv = state.weaponLevels[id] || 1;
+                const mult = getWeaponDamageMultiplier(id);
+                const upgCost = getUpgradeCost(id);
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl p-3.5 border transition flex flex-col justify-between bg-slate-950/85 ${
+                    isEquipped ? 'border-cyan-400 shadow-lg shadow-cyan-500/15' : 'border-slate-800'
+                }`;
+
+                const dispDmg = Math.round(wpn.damage * mult);
+                const dmgLabel = wpn.pellets > 1
+                    ? `${dispDmg}×${wpn.pellets}発`
+                    : (wpn.aoeDamage > 0 ? `${dispDmg}+爆風${Math.round(wpn.aoeDamage * mult)}` : `${dispDmg}`);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full border" style="color:${wpn.hex}; border-color:${wpn.hex}66; background:${wpn.hex}18;">
+                                ${wpn.badge}
+                            </span>
+                            <span class="text-xs font-mono font-bold ${isOwned ? 'text-cyan-300' : 'text-amber-300'}">
+                                ${isOwned ? `Lv.${lv}` : `🪙 ${wpn.price}`}
+                            </span>
+                        </div>
+                        <div class="text-sm sm:text-base font-black text-white mb-1">${wpn.name}</div>
+                        <p class="text-[11px] text-slate-400 leading-snug mb-2.5">${wpn.desc}</p>
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px] bg-slate-900/90 rounded-lg p-2 mb-3 border border-slate-800/80">
+                            <div>
+                                <div class="text-slate-400">威力</div>
+                                <div class="font-bold text-white font-mono">${dmgLabel}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400">連射/秒</div>
+                                <div class="font-bold text-white font-mono">${(1 / wpn.fireInterval).toFixed(1)}発</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400">装弾数</div>
+                                <div class="font-bold text-white font-mono">${wpn.maxAmmo}発</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" data-action="${isOwned ? 'equip' : 'buy'}" data-id="${id}"
+                            class="flex-1 py-2 px-2.5 rounded-xl font-black text-xs transition active:scale-95 ${
+                                isEquipped
+                                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/60 cursor-default'
+                                    : isOwned
+                                        ? 'bg-cyan-400 text-slate-950 hover:bg-cyan-300'
+                                        : state.coins >= wpn.price
+                                            ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 shadow shadow-amber-400/30'
+                                            : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                            }"
+                            ${(!isOwned && state.coins < wpn.price) || isEquipped ? 'disabled' : ''}>
+                            ${isEquipped ? '✓ 装備中' : isOwned ? '装備する' : `🪙 ${wpn.price} で購入`}
+                        </button>
+                        ${isOwned ? `
+                            <button type="button" data-action="upgrade" data-id="${id}"
+                                class="py-2 px-2.5 rounded-xl font-black text-[11px] transition active:scale-95 border ${
+                                    state.coins >= upgCost
+                                        ? 'bg-amber-500/20 border-amber-400 text-amber-200 hover:bg-amber-500/30'
+                                        : 'bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
+                                }"
+                                ${state.coins < upgCost ? 'disabled' : ''}>
+                                強化+25%<br><span class="font-mono">🪙${upgCost}</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+
+                shopWeaponsGrid.appendChild(card);
+            });
         }
 
         /**
@@ -1239,12 +2385,16 @@
          */
         function updateAmmoBar() {
             if (!ammoBarMesh) return;
-            const ratio = Math.max(0.02, state.ammo / MAX_AMMO);
+            const wpn = getCurrentWeapon();
+            const ratio = Math.max(0.02, state.ammo / wpn.maxAmmo);
             ammoBarMesh.scale.x = ratio;
-            ammoBarMesh.material.color.setHex(ratio > 0.3 ? 0x38bdf8 : 0xf43f5e);
+            ammoBarMesh.material.color.setHex(ratio > 0.28 ? wpn.color : 0xf43f5e);
         }
 
         function updateHUD() {
+            const wpn = getCurrentWeapon();
+            const lv = state.weaponLevels[wpn.id] || 1;
+
             hpText.textContent = Math.ceil(state.hp);
             const hpPct = (state.hp / state.maxHp) * 100;
             hpBar.style.width = `${hpPct}%`;
@@ -1254,339 +2404,48 @@
                 hpBar.className = 'h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-150';
             }
 
+            weaponNameText.textContent = `${wpn.name}${lv > 1 ? ` Lv.${lv}` : ''}`;
+            weaponNameText.style.color = wpn.hex;
+
             waveText.textContent = `WAVE ${state.wave}`;
             enemyCountText.textContent = `残 ${enemies.length + state.enemiesToSpawn}機`;
             scoreText.textContent = state.score.toLocaleString();
+            coinText.textContent = `🪙 ${state.coins.toLocaleString()}`;
             ammoText.textContent = state.reloading ? 'RELOAD' : `${state.ammo} / ∞`;
-        }
 
-        function triggerHitMarker(isCrit) {
-            hitMarker.classList.add('active');
-            if (isCrit) {
-                hitMarker.classList.add('crit');
+            // 新しい銃が買える時はショップボタンに「NEW!」バッジを表示
+            if (hasAffordableNewWeapon()) {
+                shopBadge.classList.remove('hidden');
             } else {
-                hitMarker.classList.remove('crit');
-            }
-            if (hitMarkerTimeout) clearTimeout(hitMarkerTimeout);
-            hitMarkerTimeout = setTimeout(() => {
-                hitMarker.classList.remove('active', 'crit');
-            }, 110);
-        }
-
-        function expandCrosshair() {
-            const offset = 5;
-            document.getElementById('ch-top').style.transform = `translate(-50%, -${offset}px)`;
-            document.getElementById('ch-bottom').style.transform = `translate(-50%, ${offset}px)`;
-            document.getElementById('ch-left').style.transform = `translate(-${offset}px, -50%)`;
-            document.getElementById('ch-right').style.transform = `translate(${offset}px, -50%)`;
-            setTimeout(() => {
-                document.getElementById('ch-top').style.transform = 'translate(-50%, 0)';
-                document.getElementById('ch-bottom').style.transform = 'translate(-50%, 0)';
-                document.getElementById('ch-left').style.transform = 'translate(0, -50%)';
-                document.getElementById('ch-right').style.transform = 'translate(0, -50%)';
-            }, 70);
-        }
-
-        function showBanner(title, subtitle) {
-            bannerTitle.textContent = title;
-            bannerSub.textContent = subtitle;
-            centerBanner.style.opacity = '1';
-            if (bannerTimeout) clearTimeout(bannerTimeout);
-            bannerTimeout = setTimeout(() => {
-                centerBanner.style.opacity = '0';
-            }, 2100);
-        }
-
-        /**
-         * ゲーム開始・リセット・終了
-         */
-        function startGame() {
-            sound.init();
-
-            // 既存エンティティのクリーンアップ
-            enemies.forEach(e => scene.remove(e.group));
-            enemies = [];
-            enemyProjectiles.forEach(p => scene.remove(p.mesh));
-            enemyProjectiles = [];
-            tracers.forEach(t => scene.remove(t.mesh));
-            tracers = [];
-            particles.forEach(p => scene.remove(p.mesh));
-            particles = [];
-
-            // ステータス初期化
-            state.running = true;
-            state.hp = 100;
-            state.score = 0;
-            state.wave = 1;
-            state.kills = 0;
-            state.crits = 0;
-            state.ammo = MAX_AMMO;
-            state.reloading = false;
-            state.isFiring = false;
-            state.yaw = 0;
-            state.pitch = 0;
-
-            camera.position.set(0, PLAYER_HEIGHT, 12);
-            camera.rotation.set(0, 0, 0);
-
-            reloadIndicator.classList.add('hidden');
-            reloadBtn.classList.remove('reloading');
-            startScreen.classList.add('hidden');
-            gameoverScreen.classList.add('hidden');
-            hudLayer.classList.remove('hidden');
-            hudLayer.classList.add('flex');
-            touchLayer.classList.remove('hidden');
-
-            updateAmmoBar();
-            startWave(1);
-        }
-
-        function triggerGameOver() {
-            state.running = false;
-            state.isFiring = false;
-            resetTouches();
-
-            if (document.pointerLockElement) {
-                document.exitPointerLock();
+                shopBadge.classList.add('hidden');
             }
 
-            document.getElementById('final-score').textContent = state.score.toLocaleString();
-            document.getElementById('final-wave').textContent = state.wave;
-            document.getElementById('final-kills').textContent = state.kills;
-            document.getElementById('final-crits').textContent = state.crits;
-
-            touchLayer.classList.add('hidden');
-            gameoverScreen.classList.remove('hidden');
+            const ownedIdx = state.ownedWeapons.indexOf(wpn.id) + 1;
+            switchWpnLabel.textContent = state.ownedWeapons.length > 1
+                ? `銃切替 (${ownedIdx}/${state.ownedWeapons.length})`
+                : 'ショップで銃追加';
         }
 
         /**
-         * マルチタッチ操作（iPhone Safari 最適化・identifier個別追跡）
-         */
-        function setupTouchControls() {
-            // iOS Safari のジェスチャーズーム完全抑止
-            document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
-            document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
-
-            touchLayer.addEventListener('touchstart', e => {
-                if (!state.running) return;
-                e.preventDefault();
-                sound.init(); // 万が一サスペンドしていた場合に復帰
-
-                const joyRect = joystickZone.getBoundingClientRect();
-                const fireRect = fireBtn.getBoundingClientRect();
-                const reloadRect = reloadBtn.getBoundingClientRect();
-
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    const t = e.changedTouches[i];
-                    const tx = t.clientX;
-                    const ty = t.clientY;
-
-                    // 1. リロードボタン判定
-                    if (isInsideRect(tx, ty, reloadRect, 10)) {
-                        startReload();
-                        continue;
-                    }
-
-                    // 2. 射撃ボタン判定（押しながらドラッグで微調整エイムも可能）
-                    if (isInsideRect(tx, ty, fireRect, 12) && input.fireTouchId === null) {
-                        input.fireTouchId = t.identifier;
-                        input.fireLastX = tx;
-                        input.fireLastY = ty;
-                        state.isFiring = true;
-                        fireBtn.classList.add('pressed');
-                        if (state.fireCooldown <= 0) fireWeapon();
-                        continue;
-                    }
-
-                    // 3. ジョイスティック判定（左下エリア）
-                    if (isInsideRect(tx, ty, joyRect, 24) && input.joyTouchId === null) {
-                        input.joyTouchId = t.identifier;
-                        input.joyCenterX = joyRect.left + joyRect.width / 2;
-                        input.joyCenterY = joyRect.top + joyRect.height / 2;
-                        updateJoystick(tx, ty);
-                        continue;
-                    }
-
-                    // 4. それ以外の領域（主に画面右半分や上部空き領域）は視点操作
-                    if (input.lookTouchId === null) {
-                        input.lookTouchId = t.identifier;
-                        input.lookLastX = tx;
-                        input.lookLastY = ty;
-                    }
-                }
-            }, { passive: false });
-
-            touchLayer.addEventListener('touchmove', e => {
-                if (!state.running) return;
-                e.preventDefault();
-
-                const lookScale = 0.0052 * state.sensitivity;
-
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    const t = e.changedTouches[i];
-
-                    // ジョイスティック移動更新
-                    if (t.identifier === input.joyTouchId) {
-                        updateJoystick(t.clientX, t.clientY);
-                    }
-                    // 視点スワイプ更新
-                    else if (t.identifier === input.lookTouchId) {
-                        const dx = t.clientX - input.lookLastX;
-                        const dy = t.clientY - input.lookLastY;
-                        input.lookLastX = t.clientX;
-                        input.lookLastY = t.clientY;
-                        applyLookDelta(dx * lookScale, dy * lookScale);
-                    }
-                    // FIREボタンを押しながらの照準微調整に対応
-                    else if (t.identifier === input.fireTouchId) {
-                        const dx = t.clientX - input.fireLastX;
-                        const dy = t.clientY - input.fireLastY;
-                        input.fireLastX = t.clientX;
-                        input.fireLastY = t.clientY;
-                        applyLookDelta(dx * lookScale * 0.85, dy * lookScale * 0.85);
-                    }
-                }
-            }, { passive: false });
-
-            const handleTouchEnd = e => {
-                for (let i = 0; i < e.changedTouches.length; i++) {
-                    const t = e.changedTouches[i];
-                    if (t.identifier === input.joyTouchId) {
-                        input.joyTouchId = null;
-                        input.moveX = 0;
-                        input.moveY = 0;
-                        joystickKnob.style.transform = 'translate(0px, 0px)';
-                    } else if (t.identifier === input.lookTouchId) {
-                        input.lookTouchId = null;
-                    } else if (t.identifier === input.fireTouchId) {
-                        input.fireTouchId = null;
-                        state.isFiring = false;
-                        fireBtn.classList.remove('pressed');
-                    }
-                }
-            };
-
-            touchLayer.addEventListener('touchend', handleTouchEnd, { passive: false });
-            touchLayer.addEventListener('touchcancel', handleTouchEnd, { passive: false });
-        }
-
-        function isInsideRect(x, y, rect, pad = 0) {
-            return (
-                x >= rect.left - pad &&
-                x <= rect.right + pad &&
-                y >= rect.top - pad &&
-                y <= rect.bottom + pad
-            );
-        }
-
-        function updateJoystick(clientX, clientY) {
-            const maxRadius = 44;
-            let dx = clientX - input.joyCenterX;
-            let dy = clientY - input.joyCenterY;
-            const dist = Math.hypot(dx, dy);
-
-            if (dist > maxRadius) {
-                dx = (dx / dist) * maxRadius;
-                dy = (dy / dist) * maxRadius;
-            }
-
-            joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-            input.moveX = dx / maxRadius;
-            input.moveY = -dy / maxRadius; // 上方向へのドラッグを前進(+1)とする
-        }
-
-        function resetTouches() {
-            input.joyTouchId = null;
-            input.lookTouchId = null;
-            input.fireTouchId = null;
-            input.moveX = 0;
-            input.moveY = 0;
-            joystickKnob.style.transform = 'translate(0px, 0px)';
-            fireBtn.classList.remove('pressed');
-        }
-
-        function applyLookDelta(deltaYaw, deltaPitch) {
-            state.yaw -= deltaYaw;
-            state.pitch -= deltaPitch;
-            const maxPitch = Math.PI * 0.44;
-            state.pitch = Math.max(-maxPitch, Math.min(maxPitch, state.pitch));
-        }
-
-        /**
-         * PC向けキーボード＆マウス（Pointer Lock）両対応
-         */
-        function setupDesktopControls() {
-            window.addEventListener('keydown', e => {
-                input.keys[e.code] = true;
-                if (e.code === 'KeyR' && state.running) {
-                    startReload();
-                }
-            });
-
-            window.addEventListener('keyup', e => {
-                input.keys[e.code] = false;
-            });
-
-            // PCマウスで画面背景をクリックした際はPointerLockを有効化
-            touchLayer.addEventListener('mousedown', e => {
-                if (!state.running) return;
-                const fireRect = fireBtn.getBoundingClientRect();
-                const reloadRect = reloadBtn.getBoundingClientRect();
-
-                if (isInsideRect(e.clientX, e.clientY, reloadRect, 4)) {
-                    startReload();
-                    return;
-                }
-                if (isInsideRect(e.clientX, e.clientY, fireRect, 4)) {
-                    state.isFiring = true;
-                    fireBtn.classList.add('pressed');
-                    return;
-                }
-
-                if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
-                    canvas.requestPointerLock();
-                } else {
-                    state.isFiring = true;
-                }
-            });
-
-            window.addEventListener('mouseup', () => {
-                if (input.fireTouchId === null) {
-                    state.isFiring = false;
-                    fireBtn.classList.remove('pressed');
-                }
-            });
-
-            document.addEventListener('mousemove', e => {
-                if (!state.running) return;
-                if (document.pointerLockElement === canvas) {
-                    const scale = 0.0022 * state.sensitivity;
-                    applyLookDelta(e.movementX * scale, e.movementY * scale);
-                }
-            });
-        }
-
-        /**
-         * メインフレーム更新処理
+         * メインゲーム更新ループ
          */
         function updateGame(dt) {
-            // カメラ回転反映
+            // 1. カメラ視点反映（反動ピッチを加味）
             camera.rotation.y = state.yaw;
-            camera.rotation.x = state.pitch;
+            camera.rotation.x = Math.max(-1.42, Math.min(1.42, state.pitch + state.recoilPitch * 0.35));
 
-            // 1. プレイヤー移動（タッチスティック + WASD合成）
-            let forwardInput = input.moveY;
+            // 移動入力の合成（タッチジョイスティック ＋ PCキーボードWASD）
             let rightInput = input.moveX;
-
+            let forwardInput = input.moveY;
             if (input.keys['KeyW'] || input.keys['ArrowUp']) forwardInput += 1;
             if (input.keys['KeyS'] || input.keys['ArrowDown']) forwardInput -= 1;
             if (input.keys['KeyD'] || input.keys['ArrowRight']) rightInput += 1;
             if (input.keys['KeyA'] || input.keys['ArrowLeft']) rightInput -= 1;
 
-            const inputLen = Math.hypot(forwardInput, rightInput);
+            const inputLen = Math.hypot(rightInput, forwardInput);
             if (inputLen > 1) {
-                forwardInput /= inputLen;
                 rightInput /= inputLen;
+                forwardInput /= inputLen;
             }
 
             if (inputLen > 0.05) {
@@ -1598,20 +2457,54 @@
                 const vx = (-sinY * forwardInput + cosY * rightInput) * moveSpeed * dt;
                 const vz = (-cosY * forwardInput - sinY * rightInput) * moveSpeed * dt;
 
-                // X軸・Z軸個別スライド衝突判定
+                // X軸・Z軸個別スライド衝突判定（現在のジャンプ高さ footY を考慮）
                 const nextX = camera.position.x + vx;
-                if (!checkCircleObstacle(nextX, camera.position.z, PLAYER_RADIUS)) {
+                if (!checkCircleObstacle(nextX, camera.position.z, PLAYER_RADIUS, state.footY)) {
                     camera.position.x = nextX;
                 }
                 const nextZ = camera.position.z + vz;
-                if (!checkCircleObstacle(camera.position.x, nextZ, PLAYER_RADIUS)) {
+                if (!checkCircleObstacle(camera.position.x, nextZ, PLAYER_RADIUS, state.footY)) {
                     camera.position.z = nextZ;
                 }
 
-                state.bobTime += dt * 10 * Math.min(1, inputLen);
+                if (state.isGrounded) {
+                    state.bobTime += dt * 10 * Math.min(1, inputLen);
+                } else {
+                    state.bobTime += dt * 2.5;
+                }
             } else {
                 state.bobTime += dt * 1.8;
             }
+
+            // 1.5 ジャンプ・重力物理演算およびクレート天面への着地判定
+            const supportY = getSupportHeight(camera.position.x, camera.position.z, PLAYER_RADIUS, state.footY);
+            if (state.isGrounded && state.footY > supportY + 0.05) {
+                state.isGrounded = false;
+            }
+
+            if (!state.isGrounded) {
+                state.velY -= GRAVITY * dt;
+                state.footY += state.velY * dt;
+
+                if (state.velY <= 0 && state.footY <= supportY) {
+                    const impact = Math.min(1.6, Math.abs(state.velY) / JUMP_VELOCITY);
+                    state.footY = supportY;
+                    state.velY = 0;
+                    state.isGrounded = true;
+
+                    if (impact > 0.22) {
+                        state.jumpDip = 0.14 * impact;
+                        state.gunJumpOffsetY = -0.055 * impact;
+                        state.gunJumpPitch = -0.09 * impact;
+                        sound.playLand(impact);
+                    }
+                }
+            } else {
+                state.footY = THREE.MathUtils.lerp(state.footY, supportY, Math.min(1, dt * 18));
+            }
+
+            state.jumpDip = THREE.MathUtils.lerp(state.jumpDip, 0, Math.min(1, dt * 11));
+            camera.position.y = state.footY + PLAYER_HEIGHT - state.jumpDip;
 
             // 2. リロードと射撃クールダウン更新
             if (state.fireCooldown > 0) {
@@ -1621,8 +2514,10 @@
             if (state.reloading) {
                 state.reloadTimer -= dt;
                 if (state.reloadTimer <= 0) {
+                    const wpn = getCurrentWeapon();
                     state.reloading = false;
-                    state.ammo = MAX_AMMO;
+                    state.ammo = wpn.maxAmmo;
+                    state.weaponAmmo[wpn.id] = state.ammo;
                     reloadIndicator.classList.add('hidden');
                     reloadBtn.classList.remove('reloading');
                     updateAmmoBar();
@@ -1632,24 +2527,28 @@
                 fireWeapon();
             }
 
-            // 3. 銃のアニメーション（リコイル復帰・ウェポンボブ・リロード傾き）
+            // 3. 銃のアニメーション（リコイル復帰・ウェポンボブ・ジャンプ揺れ・リロード傾き）
             state.recoilOffset = THREE.MathUtils.lerp(state.recoilOffset, 0, Math.min(1, dt * 16));
             state.recoilPitch = THREE.MathUtils.lerp(state.recoilPitch, 0, Math.min(1, dt * 14));
 
-            const bobX = Math.cos(state.bobTime) * 0.008 * (inputLen > 0.05 ? 1.4 : 0.25);
-            const bobY = Math.abs(Math.sin(state.bobTime)) * 0.011 * (inputLen > 0.05 ? 1.4 : 0.25);
+            const airFloatY = state.isGrounded ? 0 : THREE.MathUtils.clamp(-state.velY * 0.0035, -0.035, 0.035);
+            state.gunJumpOffsetY = THREE.MathUtils.lerp(state.gunJumpOffsetY, airFloatY, Math.min(1, dt * 12));
+            state.gunJumpPitch = THREE.MathUtils.lerp(state.gunJumpPitch, 0, Math.min(1, dt * 10));
+
+            const bobScale = !state.isGrounded ? 0.35 : (inputLen > 0.05 ? 1.4 : 0.25);
+            const bobX = Math.cos(state.bobTime) * 0.008 * bobScale;
+            const bobY = Math.abs(Math.sin(state.bobTime)) * 0.011 * bobScale;
             const reloadTilt = state.reloading ? -0.45 : 0;
 
             gunGroup.position.set(
                 0.24 + bobX,
-                -0.23 - bobY + (state.reloading ? -0.05 : 0),
+                -0.23 - bobY + state.gunJumpOffsetY + (state.reloading ? -0.05 : 0),
                 -0.44 + state.recoilOffset
             );
-            gunGroup.rotation.x = state.recoilPitch + reloadTilt;
+            gunGroup.rotation.x = state.recoilPitch + state.gunJumpPitch + reloadTilt;
             gunGroup.rotation.z = state.reloading ? 0.35 : 0;
 
-            // マズルフラッシュ減衰
-            if (muzzleFlashMesh.material.opacity > 0) {
+            if (muzzleFlashMesh && muzzleFlashMesh.material.opacity > 0) {
                 muzzleFlashMesh.material.opacity = Math.max(0, muzzleFlashMesh.material.opacity - dt * 18);
                 muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 35);
             }
@@ -1668,23 +2567,127 @@
             // 5. エネミードローン行動＆射撃更新
             updateEnemies(dt);
 
-            // 6. 敵のエネルギー弾・トレーサー・パーティクル更新
+            // 6. 敵弾・トレーサー・パーティクル・コイン更新
             updateProjectilesAndEffects(dt);
         }
 
         /**
-         * エネミードローンの移動・攻撃AI
+         * ゲーム開始・リセット・終了
+         */
+        function startGame() {
+            sound.init();
+
+            enemies.forEach(e => scene.remove(e.group));
+            enemies = [];
+            enemyProjectiles.forEach(p => {
+                scene.remove(p.mesh);
+                p.mesh.material.dispose();
+            });
+            enemyProjectiles = [];
+            tracers.forEach(t => {
+                scene.remove(t.mesh);
+                t.mesh.geometry.dispose();
+                t.mesh.material.dispose();
+            });
+            tracers = [];
+            particles.forEach(p => {
+                scene.remove(p.mesh);
+                p.mesh.material.dispose();
+            });
+            particles = [];
+            coinDrops.forEach(c => scene.remove(c.mesh));
+            coinDrops = [];
+            explosionSpheres.forEach(ex => {
+                scene.remove(ex.mesh);
+                ex.mesh.geometry.dispose();
+                ex.mesh.material.dispose();
+            });
+            explosionSpheres = [];
+
+            state.running = true;
+            state.paused = false;
+            state.hp = 100;
+            state.score = 0;
+            state.coins = 0;
+            state.wave = 1;
+            state.kills = 0;
+            state.crits = 0;
+            state.currentWeaponId = 'pulse';
+            state.ownedWeapons = ['pulse'];
+            state.weaponLevels = { pulse: 1, shotgun: 1, smg: 1, railgun: 1, nova: 1 };
+            state.weaponAmmo = {
+                pulse: WEAPONS.pulse.maxAmmo,
+                shotgun: WEAPONS.shotgun.maxAmmo,
+                smg: WEAPONS.smg.maxAmmo,
+                railgun: WEAPONS.railgun.maxAmmo,
+                nova: WEAPONS.nova.maxAmmo
+            };
+            state.ammo = WEAPONS.pulse.maxAmmo;
+            state.reloading = false;
+            state.isFiring = false;
+            state.yaw = 0;
+            state.pitch = 0;
+            state.footY = 0;
+            state.velY = 0;
+            state.isGrounded = true;
+            state.jumpDip = 0;
+            state.gunJumpOffsetY = 0;
+            state.gunJumpPitch = 0;
+            input.keys = {};
+            input.mouseLookActive = false;
+
+            if (document.activeElement && document.activeElement.blur) {
+                document.activeElement.blur();
+            }
+
+            camera.position.set(0, PLAYER_HEIGHT, 12);
+            camera.rotation.set(0, 0, 0);
+
+            rebuildGunModel('pulse');
+
+            reloadIndicator.classList.add('hidden');
+            reloadBtn.classList.remove('reloading');
+            shopModal.classList.add('hidden');
+            startScreen.classList.add('hidden');
+            gameoverScreen.classList.add('hidden');
+            hudLayer.classList.remove('hidden');
+            hudLayer.classList.add('flex');
+            topActionBar.classList.remove('hidden');
+            touchLayer.classList.remove('hidden');
+
+            updateAmmoBar();
+            startWave(1);
+        }
+
+        function triggerGameOver() {
+            state.running = false;
+            state.paused = false;
+            state.isFiring = false;
+            resetTouches();
+
+            if (document.pointerLockElement) {
+                document.exitPointerLock();
+            }
+
+            document.getElementById('final-score').textContent = state.score.toLocaleString();
+            document.getElementById('final-wave').textContent = state.wave;
+            document.getElementById('final-kills').textContent = state.kills;
+            document.getElementById('final-crits').textContent = state.crits;
+
+            shopModal.classList.add('hidden');
+            topActionBar.classList.add('hidden');
+            touchLayer.classList.add('hidden');
+            gameoverScreen.classList.remove('hidden');
+        }
+
+        /**
+         * エネミードローンの移動・向き・攻撃AI更新
          */
         function updateEnemies(dt) {
-            for (let i = enemies.length - 1; i >= 0; i--) {
+            for (let i = 0; i < enemies.length; i++) {
                 const e = enemies[i];
-                e.phase += dt * 3.2;
 
-                // 上下ホバリングとリング回転
-                e.group.position.y = e.baseY + Math.sin(e.phase) * 0.22;
-                e.ringMesh.rotation.z += dt * 2.5;
-
-                // ヒット発光リセット
+                // 被弾フラッシュの復帰
                 if (e.hitFlashTimer > 0) {
                     e.hitFlashTimer -= dt;
                     if (e.hitFlashTimer <= 0) {
@@ -1693,19 +2696,20 @@
                     }
                 }
 
-                // プレイヤーへのベクトル
+                // 浮遊ホバリング＆リング回転
+                e.phase += dt * 3.0;
+                e.group.position.y = e.baseY + Math.sin(e.phase) * 0.22;
+                e.ringMesh.rotation.z += dt * 2.4;
+
                 const toPlayerX = camera.position.x - e.group.position.x;
                 const toPlayerZ = camera.position.z - e.group.position.z;
                 const dist = Math.hypot(toPlayerX, toPlayerZ);
 
-                // 常にプレイヤーの方を向く（正面の赤い弱点コアが狙えるようになる）
-                e.group.lookAt(camera.position.x, e.group.position.y, camera.position.z);
+                e.group.lookAt(camera.position.x, camera.position.y, camera.position.z);
 
-                // HPバー更新
                 const hpRatio = Math.max(0.01, e.hp / e.maxHp);
                 e.hpFill.scale.x = hpRatio;
 
-                // 移動ロジック：遠ければ接近、近ければ横移動（ストレイフ）
                 if (dist > 0.1) {
                     const dirX = toPlayerX / dist;
                     const dirZ = toPlayerZ / dist;
@@ -1728,20 +2732,17 @@
                         e.group.position.x = nx;
                         e.group.position.z = nz;
                     } else {
-                        // 障害物に当たったらストレイフ方向を反転
                         e.strafeDir *= -1;
                     }
                 }
 
-                // プレイヤーに密着した場合の接触ダメージ
-                if (dist < 1.7) {
+                const dyPlayer = Math.abs((camera.position.y - 0.5) - e.group.position.y);
+                if (dist < 1.7 && dyPlayer < 1.8) {
                     damagePlayer(12);
-                    // 少しノックバックして連続ヒットを防ぐ
                     e.group.position.x -= (toPlayerX / Math.max(0.1, dist)) * 2.5;
                     e.group.position.z -= (toPlayerZ / Math.max(0.1, dist)) * 2.5;
                 }
 
-                // エネルギー弾の発射（見て避けられる緩やかな速度）
                 e.shootTimer -= dt;
                 if (e.shootTimer <= 0 && dist < 26) {
                     e.shootTimer = Math.max(1.3, 2.7 - state.wave * 0.12) + Math.random() * 0.8;
@@ -1751,52 +2752,218 @@
         }
 
         /**
-         * エネミーの緩やかなエネルギー弾生成
+         * PC向けキーボード＆マウス（Pointer Lock）両対応
+         * Mac Safari での Pointer Lock イベントターゲット仕様・日本語IME入力に対応
          */
-        function spawnEnemyProjectile(originPos) {
-            const geo = new THREE.SphereGeometry(0.19, 8, 8);
-            const mat = new THREE.MeshBasicMaterial({ color: 0xff3b6b });
-            const mesh = new THREE.Mesh(geo, mat);
-            mesh.position.copy(originPos);
+        function setupDesktopControls() {
+            const getPointerLockEl = () =>
+                document.pointerLockElement || document.webkitPointerLockElement || null;
 
-            const target = new THREE.Vector3(camera.position.x, camera.position.y - 0.15, camera.position.z);
-            const vel = target.sub(originPos).normalize().multiplyScalar(8.8 + Math.min(3, state.wave * 0.3));
+            const tryRequestPointerLock = () => {
+                if (getPointerLockEl() === canvas) return;
+                const req = canvas.requestPointerLock || canvas.webkitRequestPointerLock;
+                if (!req) return;
+                try {
+                    const res = req.call(canvas);
+                    if (res && typeof res.catch === 'function') {
+                        res.catch(() => {});
+                    }
+                } catch (_) {
+                    // サンドボックス内やEsc直後のクールダウン時は例外を無視して射撃を継続
+                }
+            };
 
-            scene.add(mesh);
-            enemyProjectiles.push({ mesh, vel, life: 4.0 });
+            window.addEventListener('keydown', e => {
+                // Cmd+R などのブラウザショートカットは妨害しない
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+                const code = e.code;
+                const key = (e.key || '').toLowerCase();
+                if (code) input.keys[code] = true;
+
+                if (!state.running) return;
+
+                if (code === 'KeyB' || key === 'b' || code === 'Tab') {
+                    e.preventDefault();
+                    if (state.paused) closeShop();
+                    else openShop();
+                    return;
+                }
+                if (state.paused) {
+                    if (code === 'Escape') closeShop();
+                    return;
+                }
+
+                // Mac Safari で日本語IMEがONのときに未確定文字バーが開いて入力が奪われるのを防ぐ
+                if (
+                    ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)
+                ) {
+                    e.preventDefault();
+                }
+
+                if (code === 'KeyR' || key === 'r') {
+                    e.preventDefault();
+                    startReload();
+                } else if (code === 'Space' || key === ' ') {
+                    e.preventDefault();
+                    triggerJump();
+                } else if (code === 'KeyQ' || key === 'q') {
+                    e.preventDefault();
+                    cycleOwnedWeapon();
+                } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].includes(code)) {
+                    e.preventDefault();
+                    const idx = parseInt(code.replace('Digit', ''), 10) - 1;
+                    const targetId = WEAPON_ORDER[idx];
+                    if (targetId && state.ownedWeapons.includes(targetId)) {
+                        equipWeapon(targetId);
+                        sound.playReload();
+                    }
+                }
+            });
+
+            window.addEventListener('keyup', e => {
+                if (e.code) input.keys[e.code] = false;
+            });
+
+            // フォーカス外れやIME確定時に押しっぱなし状態が残らないようリセット
+            window.addEventListener('blur', () => {
+                input.keys = {};
+                input.mouseLookActive = false;
+                if (input.fireTouchId === null) {
+                    state.isFiring = false;
+                }
+            });
+
+            // 右クリックメニューを抑止（PCでは右クリックでもリロード可能にする）
+            window.addEventListener('contextmenu', e => {
+                if (state.running && !state.paused) {
+                    e.preventDefault();
+                }
+            });
+
+            // Pointer Lock中はイベントターゲットが touchLayer ではなく canvas になるため window で受け取る
+            window.addEventListener('mousedown', e => {
+                // iPhone等のタッチ操作直後の合成マウスイベントは無視
+                if (performance.now() - input.lastTouchTime < 600) return;
+                if (!state.running || state.paused) return;
+
+                const isLocked = getPointerLockEl() === canvas;
+
+                // マウスロック前のUIボタンクリック判定
+                if (!isLocked && e.target && e.target.closest) {
+                    if (e.target.closest('#top-action-bar, #shop-modal, #start-screen, #gameover-screen')) {
+                        return;
+                    }
+                    if (e.target.closest('#reload-btn')) {
+                        e.preventDefault();
+                        startReload();
+                        return;
+                    }
+                    if (e.target.closest('#jump-btn')) {
+                        e.preventDefault();
+                        triggerJump();
+                        return;
+                    }
+                }
+
+                // 右クリック（またはMacトラックパッド2本指クリック）で即リロード
+                if (e.button === 2) {
+                    e.preventDefault();
+                    startReload();
+                    return;
+                }
+
+                if (e.button !== 0) return;
+                e.preventDefault();
+
+                if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) {
+                    document.activeElement.blur();
+                }
+
+                input.mouseLookActive = true;
+                input.mouseLastX = e.clientX;
+                input.mouseLastY = e.clientY;
+
+                tryRequestPointerLock();
+
+                state.isFiring = true;
+                if (!state.reloading) {
+                    if (state.ammo <= 0) {
+                        startReload();
+                    } else if (state.fireCooldown <= 0) {
+                        fireWeapon();
+                    }
+                }
+            });
+
+            window.addEventListener('mouseup', e => {
+                if (performance.now() - input.lastTouchTime < 600) return;
+                input.mouseLookActive = false;
+                if (input.fireTouchId === null && (e.button === 0 || e.buttons === 0)) {
+                    state.isFiring = false;
+                }
+            });
+
+            window.addEventListener('mousemove', e => {
+                if (performance.now() - input.lastTouchTime < 600) return;
+                if (!state.running || state.paused) return;
+
+                // SafariのPointer Lock遷移時に mouseup が欠落した場合でもボタン解放を検知して同期
+                if (input.fireTouchId === null && typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+                    state.isFiring = false;
+                    input.mouseLookActive = false;
+                }
+
+                if (getPointerLockEl() === canvas) {
+                    const lookSpeed = 0.0022 * state.sensitivity;
+                    state.yaw -= e.movementX * lookSpeed;
+                    state.pitch -= e.movementY * lookSpeed;
+                    state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch));
+                } else if (input.mouseLookActive) {
+                    // Pointer Lockが制限されるプレビュー枠内などでもドラッグで視点移動可能にする
+                    const lookSpeed = 0.0035 * state.sensitivity;
+                    const dx = e.clientX - input.mouseLastX;
+                    const dy = e.clientY - input.mouseLastY;
+                    input.mouseLastX = e.clientX;
+                    input.mouseLastY = e.clientY;
+                    state.yaw -= dx * lookSpeed;
+                    state.pitch -= dy * lookSpeed;
+                    state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch));
+                }
+            });
         }
 
         /**
-         * 敵弾・トレーサー・パーティクルの更新
+         * 敵エネルギー弾・レーザートレーサー・パーティクル・コイン・爆発ドームの更新
          */
         function updateProjectilesAndEffects(dt) {
             // 敵エネルギー弾
             for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
                 const p = enemyProjectiles[i];
-                p.mesh.position.addScaledVector(p.vel, dt);
                 p.life -= dt;
+                p.mesh.position.addScaledVector(p.vel, dt);
 
                 let remove = p.life <= 0;
+                const pos = p.mesh.position;
 
-                // 遮蔽物との衝突判定
-                if (!remove && p.mesh.position.y < 2.6 && checkCircleObstacle(p.mesh.position.x, p.mesh.position.z, 0.2)) {
-                    spawnImpactParticles(p.mesh.position, 0xff3b6b, 4, 0.7);
+                // プレイヤーへの命中判定
+                const dx = pos.x - camera.position.x;
+                const dy = pos.y - (camera.position.y - 0.3);
+                const dz = pos.z - camera.position.z;
+                if (!remove && (dx * dx + dy * dy + dz * dz) < 0.72) {
+                    damagePlayer(10);
                     remove = true;
                 }
 
-                // プレイヤーへの命中判定
-                if (!remove) {
-                    const dx = p.mesh.position.x - camera.position.x;
-                    const dy = p.mesh.position.y - (camera.position.y - 0.2);
-                    const dz = p.mesh.position.z - camera.position.z;
-                    if (dx * dx + dy * dy + dz * dz < 0.58 * 0.58) {
-                        damagePlayer(10);
-                        remove = true;
-                    }
+                // 障害物・壁への衝突判定
+                if (!remove && checkCircleObstacle(pos.x, pos.z, 0.22, Math.max(0, pos.y - 0.35))) {
+                    spawnImpactParticles(pos, 0xff2a5f, 4, 0.7);
+                    remove = true;
                 }
 
                 if (remove) {
                     scene.remove(p.mesh);
+                    p.mesh.material.dispose();
                     enemyProjectiles.splice(i, 1);
                 }
             }
@@ -1818,7 +2985,7 @@
             for (let i = particles.length - 1; i >= 0; i--) {
                 const p = particles[i];
                 p.life -= dt;
-                p.vel.y -= 14 * dt; // 重力
+                p.vel.y -= 14 * dt;
                 p.mesh.position.addScaledVector(p.vel, dt);
                 p.mesh.rotation.x += dt * 6;
                 p.mesh.rotation.y += dt * 6;
@@ -1828,6 +2995,56 @@
                     scene.remove(p.mesh);
                     p.mesh.material.dispose();
                     particles.splice(i, 1);
+                }
+            }
+
+            // 3Dゴールドコインのバウンド＆自動マグネット吸収
+            for (let i = coinDrops.length - 1; i >= 0; i--) {
+                const c = coinDrops[i];
+                c.age += dt;
+                c.mesh.rotation.y += dt * 7.5;
+
+                const targetPos = new THREE.Vector3(camera.position.x, camera.position.y - 0.35, camera.position.z);
+                const distToPlayer = c.mesh.position.distanceTo(targetPos);
+
+                if (c.age < 0.24) {
+                    c.vel.y -= 15 * dt;
+                    c.mesh.position.addScaledVector(c.vel, dt);
+                    if (c.mesh.position.y < 0.35) {
+                        c.mesh.position.y = 0.35;
+                        c.vel.y = Math.abs(c.vel.y) * 0.45;
+                    }
+                } else {
+                    const pullDir = targetPos.clone().sub(c.mesh.position).normalize();
+                    const pullSpeed = 16 + c.age * 22;
+                    c.mesh.position.addScaledVector(pullDir, pullSpeed * dt);
+                }
+
+                if (distToPlayer < 1.15 || c.age > 2.2) {
+                    collectCoin(c.value);
+                    scene.remove(c.mesh);
+                    c.mesh.children.forEach(ch => {
+                        if (ch.geometry) ch.geometry.dispose();
+                        if (ch.material) ch.material.dispose();
+                    });
+                    coinDrops.splice(i, 1);
+                }
+            }
+
+            // ノヴァランチャー爆発ドーム更新
+            for (let i = explosionSpheres.length - 1; i >= 0; i--) {
+                const ex = explosionSpheres[i];
+                ex.life -= dt;
+                const progress = 1 - Math.max(0, ex.life / ex.maxLife);
+                const curScale = THREE.MathUtils.lerp(0.4, ex.maxRadius, progress);
+                ex.mesh.scale.setScalar(curScale);
+                ex.mesh.material.opacity = (1 - progress) * 0.55;
+
+                if (ex.life <= 0) {
+                    scene.remove(ex.mesh);
+                    ex.mesh.geometry.dispose();
+                    ex.mesh.material.dispose();
+                    explosionSpheres.splice(i, 1);
                 }
             }
         }
@@ -1852,11 +3069,13 @@
         let lastTime = performance.now();
         function animate(now) {
             requestAnimationFrame(animate);
-            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
             lastTime = now;
 
             if (state.running) {
-                updateGame(dt);
+                if (!state.paused) {
+                    updateGame(dt);
+                }
             } else if (camera) {
                 // タイトル待機中はアリーナをゆっくり旋回プレビュー
                 const t = now * 0.00025;
@@ -1877,6 +3096,71 @@
             onWindowResize();
             setupTouchControls();
             setupDesktopControls();
+
+            // iOSのマルチタッチ中でも即座に反応するタップヘルパー
+            const bindInstantTap = (el, handler) => {
+                let lastTouch = 0;
+                el.addEventListener('touchstart', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    lastTouch = performance.now();
+                    handler();
+                }, { passive: false });
+                el.addEventListener('click', e => {
+                    if (performance.now() - lastTouch < 450) return;
+                    e.preventDefault();
+                    handler();
+                });
+            };
+
+            bindInstantTap(document.getElementById('open-shop-btn'), openShop);
+            bindInstantTap(document.getElementById('switch-wpn-btn'), cycleOwnedWeapon);
+            document.getElementById('close-shop-btn').addEventListener('click', closeShop);
+
+            // シールド回復購入
+            buyHealBtn.addEventListener('click', () => {
+                if (state.coins >= 80 && state.hp < state.maxHp) {
+                    state.coins -= 80;
+                    state.hp = Math.min(state.maxHp, state.hp + 50);
+                    sound.playBuy();
+                    updateHUD();
+                    renderShop();
+                }
+            });
+
+            // ショップ内の銃購入・装備・強化ボタン（イベント委譲）
+            shopWeaponsGrid.addEventListener('click', e => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn || btn.disabled) return;
+                const action = btn.dataset.action;
+                const id = btn.dataset.id;
+                const wpn = WEAPONS[id];
+                if (!wpn) return;
+
+                if (action === 'buy') {
+                    if (!state.ownedWeapons.includes(id) && state.coins >= wpn.price) {
+                        state.coins -= wpn.price;
+                        state.ownedWeapons.push(id);
+                        state.weaponAmmo[id] = wpn.maxAmmo;
+                        equipWeapon(id);
+                        sound.playBuy();
+                        renderShop();
+                    }
+                } else if (action === 'equip') {
+                    equipWeapon(id);
+                    sound.playReload();
+                    renderShop();
+                } else if (action === 'upgrade') {
+                    const cost = getUpgradeCost(id);
+                    if (state.ownedWeapons.includes(id) && state.coins >= cost) {
+                        state.coins -= cost;
+                        state.weaponLevels[id] = (state.weaponLevels[id] || 1) + 1;
+                        sound.playBuy();
+                        updateHUD();
+                        renderShop();
+                    }
+                }
+            });
 
             // 感度スライダー更新
             sensSlider.addEventListener('input', e => {
